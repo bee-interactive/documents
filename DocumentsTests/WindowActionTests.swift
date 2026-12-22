@@ -156,11 +156,11 @@ struct MoreMenuClickTests {
     }
 
     @Test
-    func theTitleIsEditedInPlace() throws {
+    func theTitleIsEditedInPlace() async throws {
         let harness = WindowHarness()
         let controller = try #require(harness.library.selected)
         harness.click(300, 26)
-        harness.wait { !(harness.window.firstResponder is PageTextView) }
+        await harness.wait { !(harness.window.firstResponder is PageTextView) }
         let field = try #require(harness.window.firstResponder as? NSTextView)
         #expect(!(field is PageTextView))
         field.selectAll(nil)
@@ -169,7 +169,7 @@ struct MoreMenuClickTests {
         #expect(controller.title == "Portugal")
         #expect(harness.window.firstResponder === harness.editor?.pages[0].text)
         harness.click(300, 26)
-        harness.wait { !(harness.window.firstResponder is PageTextView) }
+        await harness.wait { !(harness.window.firstResponder is PageTextView) }
         harness.type("Non")
         harness.key(53, "\u{1B}")
         #expect(controller.title == "Portugal")

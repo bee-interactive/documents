@@ -38,10 +38,11 @@ final class WindowHarness {
         hosting.layoutSubtreeIfNeeded()
     }
 
-    func wait(_ condition: () -> Bool) {
+    func wait(_ condition: () -> Bool) async {
         let deadline = Date().addingTimeInterval(3)
         while !condition(), Date() < deadline {
-            settle()
+            try? await Task.sleep(for: .milliseconds(20))
+            hosting.layoutSubtreeIfNeeded()
         }
     }
 
