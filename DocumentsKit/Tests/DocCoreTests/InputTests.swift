@@ -18,7 +18,7 @@ struct InputTests {
     @Test func otherTextIsLeftAlone() {
         #expect(InputShortcut.match(TextBlock(.body, "a- "), typed: " ", caret: 3) == nil)
         #expect(InputShortcut.match(TextBlock(.title, "- "), typed: " ", caret: 2) == nil)
-        #expect(InputShortcut.match(TextBlock(.bullet, "- "), typed: " ", caret: 2) == nil)
+        #expect(InputShortcut.match(TextBlock(.bullet, "- "), typed: " ", caret: 2)?.shortcut == .kind(.bullet))
         #expect(InputShortcut.match(TextBlock(.bullet, "[] "), typed: " ", caret: 3)?.shortcut == .kind(.checkbox))
         #expect(InputShortcut.match(TextBlock(.body, "- "), typed: "x", caret: 2) == nil)
         #expect(InputShortcut.match(TextBlock(.body, StyledText("- ", style: bold)), typed: " ", caret: 2) == nil)

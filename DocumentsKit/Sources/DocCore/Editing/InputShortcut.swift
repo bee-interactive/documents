@@ -23,7 +23,7 @@ public enum InputShortcut: Equatable, Sendable {
         if typed == "-", head == "---", block.content.count == caret, block.kind == .body {
             return (.divider, caret)
         }
-        guard typed == " ", head.hasSuffix(" "), let kind = prefixes[String(head.dropLast())], kind != block.kind else {
+        guard typed == " ", head.hasSuffix(" "), let kind = prefixes[String(head.dropLast())] else {
             return nil
         }
         return (.kind(kind), caret)

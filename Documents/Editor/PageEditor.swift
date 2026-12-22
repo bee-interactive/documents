@@ -33,6 +33,7 @@ final class PageEditor: NSObject, DocumentEditing {
     private var showsMatches = false
     private var isFocusPending = true
     var takesFocus = true
+    private(set) lazy var rotors = PageRotors(editor: self)
 
     init(controller: DocumentController) {
         self.controller = controller

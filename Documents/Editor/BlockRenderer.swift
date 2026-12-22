@@ -55,7 +55,7 @@ nonisolated extension NSAttributedString.Key {
 struct BlockRenderer {
     nonisolated static let step = 18.0
     static let cellPadding = 5.0
-    static let cellBorder = 0.5
+    nonisolated static let cellBorder = 0.5
     static let ruleHeight = TextKind.body.lineHeight
 
     var font = DocumentFont.helveticaNeue
@@ -159,11 +159,10 @@ struct BlockRenderer {
         let widths = columnWidths(of: table)
         for (row, cells) in table.rows.enumerated() {
             for (column, cell) in cells.enumerated() {
-                let block = NSTextTableBlock(table: frame, startingRow: row, rowSpan: 1, startingColumn: column, columnSpan: 1)
+                let block = HairlineBlock(table: frame, startingRow: row, rowSpan: 1, startingColumn: column, columnSpan: 1)
                 block.setContentWidth(widths[column], type: .absoluteValueType)
                 block.setWidth(Self.cellPadding, type: .absoluteValueType, for: .padding)
                 block.setWidth(Self.cellBorder, type: .absoluteValueType, for: .border)
-                block.setBorderColor(Palette.tableBorder)
                 block.verticalAlignment = .topAlignment
                 if row == 0 {
                     block.backgroundColor = Palette.tableHeader

@@ -11,6 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var accountObserver: (any NSObjectProtocol)?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
+        NSWindow.allowsAutomaticWindowTabbing = false
         preferences.apply()
         SpellChecking.prepare()
         let preferences = preferences
