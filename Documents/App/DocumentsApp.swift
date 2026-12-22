@@ -80,6 +80,7 @@ struct DocumentsApp: App {
         WindowGroup {
             RootView(library: library, preferences: delegate.preferences)
                 .frame(minWidth: 800, minHeight: 500)
+                .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
         }
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentMinSize)
