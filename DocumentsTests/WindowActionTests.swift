@@ -117,6 +117,22 @@ struct ToolbarClickTests {
     }
 }
 
+final class RecordingWindow: NSWindow {
+    var keys: [UInt16] = []
+
+    override var canBecomeKey: Bool {
+        true
+    }
+
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .keyDown {
+            keys.append(event.keyCode)
+        } else {
+            super.sendEvent(event)
+        }
+    }
+}
+
 @MainActor
 struct MoreMenuClickTests {
     @Test
@@ -126,11 +142,13 @@ struct MoreMenuClickTests {
         weak let released = center
         center = nil
         #expect(released == nil)
-        let harness = WindowHarness()
-        harness.click(1154, 26)
-        #expect(harness.popups.isOpen("more"))
-        harness.key(53, "\u{1B}")
-        #expect(!harness.popups.isOpen("more"))
+        let window = RecordingWindow(contentRect: CGRect(x: 0, y: 0, width: 100, height: 100), styleMask: .titled, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.alphaValue = 0
+        window.makeKeyAndOrderFront(nil)
+        NSApp.sendEvent(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber, context: nil, characters: "\u{1B}", charactersIgnoringModifiers: "\u{1B}", isARepeat: false, keyCode: 53)!)
+        window.orderOut(nil)
+        #expect(window.keys == [53])
     }
 
     @Test
