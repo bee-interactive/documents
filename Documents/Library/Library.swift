@@ -344,6 +344,11 @@ final class Library: SyncHost {
 
     func prepareToQuit() async {
         selected?.editor?.commitEditing()
+        for controller in documents {
+            if let waiting = controller.waiting {
+                controller.absorb(waiting, immediately: true)
+            }
+        }
         await flush()
         await flushSync(sending: false)
     }

@@ -93,7 +93,7 @@ nonisolated final class PageLayoutManager: NSLayoutManager {
             return
         }
         let indent = (textStorage?.attribute(.paragraphStyle, at: characterIndexForGlyph(at: glyphs.location), effectiveRange: nil) as? NSParagraphStyle)?.headIndent ?? CGFloat(BlockRenderer.step)
-        let bar = NSRect(x: origin.x + indent - BlockRenderer.step + 2, y: origin.y + frame.minY + 1, width: 2.5, height: frame.height - 2)
+        let bar = NSRect(x: origin.x + indent - BlockRenderer.step + 2, y: origin.y + frame.minY + 3, width: 2.5, height: frame.height - 1.5)
         Palette.quoteBar.setFill()
         NSBezierPath(roundedRect: bar, xRadius: 1.25, yRadius: 1.25).fill()
     }

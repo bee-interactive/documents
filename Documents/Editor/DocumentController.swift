@@ -317,9 +317,9 @@ final class DocumentController: Identifiable {
     }
 
     @discardableResult
-    func absorb(_ remote: TextDocument, now: Date = Date()) -> Bool {
+    func absorb(_ remote: TextDocument, now: Date = Date(), immediately: Bool = false) -> Bool {
         let incoming = waiting?.merged(with: remote) ?? remote
-        guard !mustWait(for: incoming, now: now) else {
+        guard immediately || !mustWait(for: incoming, now: now) else {
             waiting = incoming
             scheduleAbsorption()
             return true
