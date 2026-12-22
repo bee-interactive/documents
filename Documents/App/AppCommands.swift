@@ -25,6 +25,7 @@ struct SettingsCommands: Commands {
             }
             .keyboardShortcut(",")
         }
+        CommandGroup(replacing: .help) {}
     }
 }
 

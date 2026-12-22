@@ -129,27 +129,33 @@ struct TitleField: View {
                             commit()
                         }
                     }
-                    .onAppear { isFocused = true }
-            } else {
-                Text(controller.title.isEmpty ? "Sans titre" : controller.title)
-                    .foregroundStyle(Color(controller.title.isEmpty ? Palette.secondaryText : Palette.text))
-                    .lineLimit(1)
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        guard !controller.isTrashed else {
-                            return
-                        }
-                        text = controller.title
-                        isEditing = true
+                    .task {
+                        try? await Task.sleep(for: .milliseconds(40))
+                        isFocused = true
                     }
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityLabel("Titre")
-                    .accessibilityValue(controller.title)
+            } else {
+                Button(action: edit) {
+                    Text(controller.title.isEmpty ? "Sans titre" : controller.title)
+                        .foregroundStyle(Color(controller.title.isEmpty ? Palette.secondaryText : Palette.text))
+                        .lineLimit(1)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Titre")
+                .accessibilityValue(controller.title)
             }
         }
         .font(.system(size: 15, weight: .semibold))
         .foregroundStyle(Color(Palette.text))
         .frame(minWidth: 40, maxWidth: 360, alignment: .leading)
+    }
+
+    func edit() {
+        guard !controller.isTrashed else {
+            return
+        }
+        text = controller.title
+        isEditing = true
     }
 
     func commit() {

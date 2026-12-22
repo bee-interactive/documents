@@ -472,7 +472,7 @@ extension DocumentController {
         perform("Lien") {
             guard range.isEmpty else {
                 engine.format(range) { $0.link = link }
-                return DocumentRange(range.end)
+                return selection
             }
             return DocumentRange(engine.insert(StyledText(text.trimmingCharacters(in: .whitespacesAndNewlines), style: InlineStyle(link: link)), at: range.start))
         }

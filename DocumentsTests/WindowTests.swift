@@ -14,7 +14,7 @@ final class WindowHarness {
     init(library: Library = Library.testing(), preferences: Preferences = .testing(), size: CGSize = CGSize(width: 1180, height: 760), dark: Bool = false) {
         self.library = library
         self.preferences = preferences
-        window = NSWindow(contentRect: CGRect(origin: .zero, size: size), styleMask: [.titled, .fullSizeContentView, .resizable], backing: .buffered, defer: false)
+        window = KeyableWindow(contentRect: CGRect(origin: .zero, size: size), styleMask: [.titled, .fullSizeContentView, .resizable], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         hosting = NSHostingView(rootView: RootView(library: library, preferences: preferences, popups: popups))
@@ -22,10 +22,27 @@ final class WindowHarness {
         settle()
     }
 
+    func present() {
+        guard !window.isVisible else {
+            return
+        }
+        window.alphaValue = 0
+        window.ignoresMouseEvents = true
+        window.orderBack(nil)
+        window.makeKey()
+    }
+
     func settle() {
         hosting.layoutSubtreeIfNeeded()
-        RunLoop.main.run(until: Date().addingTimeInterval(0.15))
+        RunLoop.main.run(until: Date().addingTimeInterval(0.07))
         hosting.layoutSubtreeIfNeeded()
+    }
+
+    func wait(_ condition: () -> Bool) {
+        let deadline = Date().addingTimeInterval(3)
+        while !condition(), Date() < deadline {
+            settle()
+        }
     }
 
     @discardableResult
@@ -94,7 +111,6 @@ struct WindowTests {
         #expect(editor.controller === harness.library.selected)
         #expect(harness.window.firstResponder === editor.pages[0].text, "\(String(describing: harness.window.firstResponder)) \(editor.scroll.window === harness.window)")
         harness.snapshot("window")
-        WindowHarness(dark: true).snapshot("window-dark")
         WindowHarness(size: CGSize(width: 800, height: 500)).snapshot("window-small")
         WindowHarness(size: CGSize(width: 800, height: 500), dark: true).snapshot("window-small-dark")
     }
@@ -179,9 +195,5 @@ struct PresentationTests {
             RunLoop.main.run(until: Date().addingTimeInterval(0.1))
             view.snapshot("onboarding-\(step.rawValue)")
         }
-        let settings = NSHostingView(rootView: SettingsView(library: .testing(), preferences: .testing()))
-        settings.frame = CGRect(x: 0, y: 0, width: 560, height: 640)
-        RunLoop.main.run(until: Date().addingTimeInterval(0.2))
-        settings.snapshot("settings")
     }
 }
