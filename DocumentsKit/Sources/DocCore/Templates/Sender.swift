@@ -34,7 +34,7 @@ public struct Sender: Hashable, Codable, Sendable {
             return trimmed.isEmpty ? .placeholder(placeholder) : StyledText(trimmed)
         }
         let contact = [email, phone].map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        return [field(name, "Votre nom"), field(address, "Votre adresse"), field(city, "NPA et localité")]
+        return [field(name, "Votre nom"), field(address, "Votre adresse"), field(city, "Votre NPA et localité")]
             + (contact.isEmpty ? [] : [StyledText(contact.joined(separator: " · "))])
     }
 }

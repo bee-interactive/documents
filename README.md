@@ -5,6 +5,7 @@ Documents pour macOS : on ouvre, on clique un document, on écrit. Pas de fichie
 ## Prérequis
 
 - macOS 26, Xcode 27, Swift 6
+- [AgentKit](../AgentKit), à côté de ce dépôt
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) : le projet Xcode est généré depuis `project.yml` et n'est pas versionné
 
 ```sh
@@ -18,6 +19,7 @@ open Documents.xcodeproj
 | --- | --- |
 | `DocumentsKit/Sources/DocCore` | Modèle (blocs à identifiants stables, horloge hybride, registres), édition, fusion, pagination, modèles de lettres, conversions Word, Markdown et HTML |
 | `DocumentsKit/Sources/DocStore` | Archive des documents, images, historique, stockage local, synchronisation CloudKit |
+| `DocumentsKit/Sources/DocAgent` | Outils donnés aux assistants, lecture de leurs paramètres, passage du Markdown aux blocs |
 | `Documents` | App : fenêtre SwiftUI, éditeur AppKit (TextKit 1), barre latérale, barre d'outils |
 | `DocumentsTests`, `DocumentsKit/Tests` | Tests |
 
@@ -29,6 +31,19 @@ Le module Swift de l'app s'appelle `DocumentsApp`. Les choix pris en cours de ro
 cd DocumentsKit && swift test
 xcodebuild -project Documents.xcodeproj -scheme Documents -derivedDataPath build/DerivedData -allowProvisioningUpdates test
 ```
+
+## Assistants (MCP)
+
+`Documents.app/Contents/MacOS/Documents mcp` parle MCP sur l'entrée et la sortie standard. Ce processus transmet chaque appel à l'app par un socket Unix placé dans son conteneur (`Data/agent.sock`), et ouvre l'app en arrière-plan si elle est fermée. Seule l'app touche aux documents.
+
+```sh
+claude mcp add --scope user documents -- /Applications/Documents.app/Contents/MacOS/Documents mcp
+```
+
+- L'accès est fermé par défaut : Réglages → Assistants. « Connecter » demande l'accès au dossier de Claude, puis ajoute le serveur à `claude_desktop_config.json`.
+- Un appel = une étape d'annulation. Aucun outil ne met un document à la corbeille.
+- Protocole et liaison : paquet `AgentKit`.
+- Outils : `DocumentTool.swift` (définitions), `AgentDesk.swift` (exécution).
 
 ## Stockage local
 

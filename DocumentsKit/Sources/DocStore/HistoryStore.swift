@@ -6,6 +6,7 @@ public struct HistoryVersion: Identifiable, Hashable, Sendable {
         case writing
         case conflict
         case restoration
+        case assistant
     }
 
     public let url: URL

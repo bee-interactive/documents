@@ -44,3 +44,12 @@ Les choix faits quand la demande laissait une question ouverte.
 - L'historique reste local. Un document supprimé définitivement perd aussi son historique.
 - L'identifiant d'appareil est lié à la machine : un Mac cloné avec l'Assistant migration en reçoit un nouveau, sinon deux modifications du même paragraphe passeraient pour une seule.
 - Les changements des autres Mac sont récupérés au lancement et à chaque retour dans l'app, sans attendre une notification.
+
+## Assistants
+
+- Un assistant lit et écrit en Markdown, bloc par bloc. Aucun outil ne réécrit un document entier : couleurs, surlignages, retraits et taille des images n'existent pas en Markdown et seraient perdus.
+- Dans un bloc réécrit, les couleurs suivent leurs mots.
+- Un champ de lettre vide s'écrit `{{Nom du champ}}`, dans les deux sens.
+- Avant la première modification d'un assistant, le document entre dans l'historique. De nouveau après 10 minutes sans lui, ou après une modification à la main.
+- Un document créé par un assistant ne prend pas la place de celui qui est affiché.
+- Le champ de l'expéditeur s'appelle « Votre NPA et localité », pour ne pas le confondre avec celui du destinataire.

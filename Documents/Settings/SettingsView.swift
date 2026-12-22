@@ -1,3 +1,4 @@
+import AgentKit
 import AppKit
 import DocCore
 import DocStore
@@ -10,6 +11,7 @@ struct SettingsView: View {
 
     let library: Library
     @Bindable var preferences: Preferences
+    let claude: ClaudeLink
     var open: (URL) -> Void = { NSWorkspace.shared.open($0) }
     @State private var window = WindowBox()
     @State private var confirmsEmptying = false
@@ -79,6 +81,7 @@ struct SettingsView: View {
                     .disabled(!canSync)
                 }
             }
+            AgentSettings(preferences: preferences, claude: claude)
             SettingsSection(title: "Corbeille") {
                 SettingsRow(title: "Suppression définitive") {
                     SegmentedChoice(label: "Suppression définitive", options: TrashRetention.allCases, selection: $preferences.retention, title: \.title)

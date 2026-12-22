@@ -95,3 +95,14 @@ struct InputTests {
         #expect(engine.placeholders == [DocumentRange(block: 0, 0..<3), DocumentRange(block: 0, 7..<11), DocumentRange(block: 2, 4..<8)])
     }
 }
+
+struct TypographyTests {
+    @Test
+    func aWholeTextIsConverted() {
+        let text = "\"L'été\" " + StyledText("l'an", style: InlineStyle(.bold)) + StyledText.placeholder("l'id")
+        let converted = Typography.applied(to: text)
+        #expect(converted.text == "«\u{A0}L’été\u{A0}» l’anl'id")
+        #expect(converted.runs.map(\.style.traits) == [[], .bold, .placeholder])
+        #expect(Typography.applied(to: "") == "")
+    }
+}

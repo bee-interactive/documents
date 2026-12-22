@@ -53,6 +53,16 @@ public enum MarkdownWriter {
         return output + "\n"
     }
 
+    public static func fragment(_ content: BlockContent, number: Int? = nil) -> String {
+        switch content {
+        case let .text(block): paragraph(block, number: number)
+        case let .table(table): self.table(table)
+        case let .image(image): "![\(escape(image.name))]"
+        case .divider: "---"
+        case .pageBreak: pageBreak
+        }
+    }
+
     static func paragraph(_ block: TextBlock, number: Int?) -> String {
         let indentation = String(repeating: "    ", count: block.level)
         func body(_ lineBreak: String) -> String {

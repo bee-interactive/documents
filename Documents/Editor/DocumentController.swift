@@ -195,6 +195,24 @@ final class DocumentController: Identifiable {
         editor?.revealSelection()
     }
 
+    func performForAgent(_ body: () -> Void) {
+        editor?.commitEditing()
+        endTyping()
+        let before = selection
+        let anchored = engine.anchor(selection)
+        let original = engine.document
+        let edit = engine.record(body)
+        selection = engine.resolve(anchored)
+        guard !edit.isEmpty else {
+            return
+        }
+        pendingStyle = nil
+        history?.saveBeforeAgent(original)
+        changed(by: edit)
+        register(edit, name: "Assistant", restoring: before)
+        editor?.modelChanged()
+    }
+
     func undo() {
         editor?.commitEditing()
         if undoManager.canUndo {

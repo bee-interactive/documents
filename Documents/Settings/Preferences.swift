@@ -51,6 +51,7 @@ final class Preferences {
     static let onboardingKey = "onboardingSeen"
     static let typographyKey = "smartTypography"
     static let senderKey = "sender"
+    static let agentKey = "agentAccess"
 
     @ObservationIgnored let defaults: UserDefaults
     @ObservationIgnored let applyAppearance: (NSAppearance?) -> Void
@@ -80,6 +81,12 @@ final class Preferences {
         }
     }
 
+    var allowsAgents: Bool {
+        didSet {
+            defaults.set(allowsAgents, forKey: Self.agentKey)
+        }
+    }
+
     var showsOnboarding: Bool
 
     init(defaults: UserDefaults = .standard, applyAppearance: @escaping (NSAppearance?) -> Void = { NSApp?.appearance = $0 }) {
@@ -89,6 +96,7 @@ final class Preferences {
         retention = TrashRetention.stored(in: defaults)
         usesTypography = defaults.object(forKey: Self.typographyKey) as? Bool ?? true
         sender = defaults.data(forKey: Self.senderKey).flatMap { try? JSONDecoder().decode(Sender.self, from: $0) } ?? Sender()
+        allowsAgents = defaults.bool(forKey: Self.agentKey)
         showsOnboarding = !defaults.bool(forKey: Self.onboardingKey)
     }
 

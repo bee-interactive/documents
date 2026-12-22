@@ -199,10 +199,12 @@ final class Library: SyncHost {
         return copy
     }
 
-    func add(_ controller: DocumentController) {
+    func add(_ controller: DocumentController, selecting: Bool = true) {
         attach(controller)
         documents.append(controller)
-        selectedID = controller.id
+        if selecting || selectedID == nil {
+            selectedID = controller.id
+        }
         scheduleSave(controller)
         scheduleSync(controller)
     }

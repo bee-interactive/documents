@@ -1,4 +1,6 @@
+import AgentKit
 import AppKit
+import DocAgent
 import DocCore
 import DocStore
 import SwiftUI
@@ -191,7 +193,7 @@ struct SettingsTests {
         for name in [NSAppearance.Name.aqua, .darkAqua] {
             let library = Library.testing()
             library.delete(library.visible[0])
-            let hosting = NSHostingView(rootView: SettingsView(library: library, preferences: .testing()))
+            let hosting = NSHostingView(rootView: SettingsView(library: library, preferences: .testing(), claude: ClaudeLink(app: DocumentTool.app, folder: URL(fileURLWithPath: "/nulle/part"))))
             hosting.frame = CGRect(x: 0, y: 0, width: 560, height: 640)
             hosting.appearance = NSAppearance(named: name)
             RunLoop.main.run(until: Date().addingTimeInterval(0.1))

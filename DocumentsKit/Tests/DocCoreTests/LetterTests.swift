@@ -64,7 +64,7 @@ struct LetterTests {
     }
 
     @Test func missingDetailsBecomePlaceholders() {
-        #expect(labels(blocks(.professional, sender: Sender())).prefix(3) == ["Votre nom", "Votre adresse", "NPA et localité"])
+        #expect(labels(blocks(.professional, sender: Sender())).prefix(3) == ["Votre nom", "Votre adresse", "Votre NPA et localité"])
         #expect(labels(blocks(.simple, sender: Sender())) == ["Lieu", "Votre message", "Votre nom"])
         #expect(Sender(name: " Luc ").lines.count == 3)
     }

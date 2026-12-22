@@ -1,5 +1,7 @@
+import AgentKit
 import AppKit
 import CloudKit
+import DocAgent
 import DocCore
 import DocStore
 import SwiftUI
@@ -8,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let library = Library.load(store: DocumentStore.standard(), images: ImageStore.standard(), versions: HistoryStore.standard())
     let preferences = Preferences()
     let network = NetworkMonitor()
+    let claude = ClaudeLink(app: DocumentTool.app)
     var accountObserver: (any NSObjectProtocol)?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -23,6 +26,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         network.start { online in
             library.isOffline = !online
         }
+        let desk = AgentDesk(library: library, preferences: preferences)
+        try? AgentListener(socket: .standard()) { await desk.perform($0) }.start()
         guard CloudEntitlement.isPresent else {
             Task {
                 await library.collectImages()
@@ -68,7 +73,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 }
 
-@main
 struct DocumentsApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
@@ -94,7 +98,7 @@ struct DocumentsApp: App {
         }
 
         Window("Réglages", id: SettingsView.windowID) {
-            SettingsView(library: library, preferences: delegate.preferences)
+            SettingsView(library: library, preferences: delegate.preferences, claude: delegate.claude)
         }
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)

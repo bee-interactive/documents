@@ -152,6 +152,7 @@ extension HistoryVersion.Reason {
         case .writing: nil
         case .conflict: "Autre version"
         case .restoration: "Avant restauration"
+        case .assistant: "Avant assistant"
         }
     }
 }

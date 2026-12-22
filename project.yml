@@ -19,6 +19,8 @@ settings:
 packages:
   DocumentsKit:
     path: DocumentsKit
+  AgentKit:
+    path: ../AgentKit
 targets:
   Documents:
     type: application
@@ -29,6 +31,9 @@ targets:
         product: DocCore
       - package: DocumentsKit
         product: DocStore
+      - package: DocumentsKit
+        product: DocAgent
+      - package: AgentKit
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: swiss.interactive.documents
@@ -47,6 +52,7 @@ targets:
       - path: Documents
         excludes:
           - App/DocumentsApp.swift
+          - App/Launcher.swift
           - Documents.entitlements
           - AppIcon.icon
       - DocumentsTests
@@ -55,6 +61,9 @@ targets:
         product: DocCore
       - package: DocumentsKit
         product: DocStore
+      - package: DocumentsKit
+        product: DocAgent
+      - package: AgentKit
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
