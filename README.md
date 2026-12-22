@@ -90,14 +90,7 @@ En production, le schéma ne fait que grandir : un champ ou un type déployé ne
 
 ## Icône
 
-L'app n'a pas encore d'icône. Poser `AppIcon.icon` à la racine, puis dans la cible `Documents` de `project.yml` :
-
-```yaml
-    sources: [Documents, AppIcon.icon]
-    settings:
-      base:
-        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-```
+`Documents/AppIcon.icon` s'ouvre et se modifie dans Icon Composer.
 
 ## Version distribuée
 
