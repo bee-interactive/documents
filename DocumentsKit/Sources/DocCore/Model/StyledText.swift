@@ -135,10 +135,35 @@ public struct StyledText: Hashable, Codable, Sendable, ExpressibleByStringLitera
         spans.filter(\.style.isPlaceholder).map(\.range)
     }
 
+    public var omissions: [Range<Int>] {
+        let string = text as NSString
+        func character(_ index: Int) -> String {
+            string.substring(with: NSRange(location: index, length: 1))
+        }
+        return placeholders.map { range in
+            guard range.lowerBound == 0 || character(range.lowerBound - 1) == Self.lineBreak else {
+                return range
+            }
+            var end = range.upperBound
+            while end < string.length, [",", " "].contains(character(end)) {
+                end += 1
+            }
+            return range.lowerBound..<end
+        }
+    }
+
     public var withoutPlaceholders: StyledText {
         var result = self
-        for range in placeholders.reversed() {
+        for range in omissions.reversed() {
             result.replace(range, with: StyledText())
+        }
+        return result
+    }
+
+    public var markingOmissions: StyledText {
+        var result = self
+        for range in omissions {
+            result.restyle(range) { $0.traits.insert(.placeholder) }
         }
         return result
     }

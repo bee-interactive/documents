@@ -75,6 +75,7 @@ struct LetterTests {
             #expect(!markdown.contains(label))
         }
         #expect(pdf.string?.contains("salutations") == true)
+        #expect(pdf.string?.contains(", le ") == false)
     }
 
     @Test

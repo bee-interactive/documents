@@ -7,6 +7,13 @@ final class PaperRenderer {
 
     init(contents: [BlockContent], format: PageFormat, font: DocumentFont, image: @escaping (ImageID) -> NSImage?) {
         layout = PageLayout(isPaper: true, image: image)
+        let contents = contents.map { content in
+            guard case var .text(block) = content else {
+                return content
+            }
+            block.content = block.content.markingOmissions
+            return .text(block)
+        }
         layout.update(ids: contents.map { _ in BlockID() }, contents: contents, format: format, font: font)
     }
 

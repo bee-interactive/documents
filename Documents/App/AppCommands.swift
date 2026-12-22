@@ -46,6 +46,9 @@ struct FileCommands: Commands {
                 .keyboardShortcut("o")
         }
         CommandGroup(replacing: .saveItem) {
+            Button("Fermer") { NSApp.keyWindow?.performClose(nil) }
+                .keyboardShortcut("w")
+            Divider()
             Menu("Exporter") {
                 output("Word…", .word)
                     .keyboardShortcut("e", modifiers: [.command, .shift])
@@ -71,10 +74,6 @@ struct FileCommands: Commands {
 }
 
 enum EditRouter {
-    static func isInText(_ window: NSWindow? = NSApp.keyWindow) -> Bool {
-        window?.firstResponder is PageTextView
-    }
-
     static func undo(_ controller: DocumentController?, window: NSWindow? = NSApp.keyWindow) {
         guard let field = window?.firstResponder as? NSTextView, !(field is PageTextView) else {
             controller?.undo()

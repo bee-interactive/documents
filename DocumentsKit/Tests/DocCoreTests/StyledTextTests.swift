@@ -50,6 +50,19 @@ struct StyledTextTests {
         #expect(text.style(at: 19).withoutPlaceholder == bold)
     }
 
+    @Test func aFieldOpeningALineTakesItsCommaAway() {
+        let date = StyledText.placeholder("Lieu") + ", le 22 décembre"
+        #expect(date.omissions == [0..<6])
+        #expect(date.withoutPlaceholders.text == "le 22 décembre")
+        #expect(date.markingOmissions.placeholders == [0..<6])
+        #expect(date.markingOmissions.text == date.text)
+        let street: StyledText = .placeholder("Rue") + ", 3, "
+        let place: StyledText = .placeholder("Lieu") + ", fin"
+        let lines = StyledText("Vevey" + StyledText.lineBreak) + street + place
+        #expect(lines.withoutPlaceholders.text == "Vevey\u{2028}3, , fin")
+        #expect(StyledText.placeholder("Lieu").omissions == [0..<4])
+    }
+
     @Test func splittingAndJoiningAreInverse() {
         let text = StyledText("un\u{2028}deux\u{2028}", spans: [StyleSpan(start: 1, length: 4, style: bold)])
         let parts = text.components(separatedBy: StyledText.lineBreak)
