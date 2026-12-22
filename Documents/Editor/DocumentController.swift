@@ -407,13 +407,22 @@ struct WordCounter {
 }
 
 enum DeviceIdentity {
-    static let node: UUID = {
-        let defaults = UserDefaults.standard
-        if let stored = defaults.string(forKey: "deviceNode").flatMap(UUID.init(uuidString:)) {
+    static let node = node(in: .standard, host: host)
+
+    static var host: String {
+        var bytes = [UInt8](repeating: 0, count: 16)
+        var timeout = timespec(tv_sec: 1, tv_nsec: 0)
+        gethostuuid(&bytes, &timeout)
+        return NSUUID(uuidBytes: bytes).uuidString
+    }
+
+    static func node(in defaults: UserDefaults, host: String) -> UUID {
+        if defaults.string(forKey: "deviceHost") == host, let stored = defaults.string(forKey: "deviceNode").flatMap(UUID.init(uuidString:)) {
             return stored
         }
         let node = UUID()
+        defaults.set(host, forKey: "deviceHost")
         defaults.set(node.uuidString, forKey: "deviceNode")
         return node
-    }()
+    }
 }

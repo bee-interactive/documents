@@ -42,3 +42,5 @@ Les choix faits quand la demande laissait une question ouverte.
 - Avant une restauration, la version actuelle entre dans l'historique : on peut toujours revenir en arrière.
 - Le nettoyage des images inutilisées a lieu une fois par lancement, après une synchronisation complète, ou tout de suite sans iCloud. Une image de moins de 24 heures n'est jamais supprimée.
 - L'historique reste local. Un document supprimé définitivement perd aussi son historique.
+- L'identifiant d'appareil est lié à la machine : un Mac cloné avec l'Assistant migration en reçoit un nouveau, sinon deux modifications du même paragraphe passeraient pour une seule.
+- Les changements des autres Mac sont récupérés au lancement et à chaque retour dans l'app, sans attendre une notification.
