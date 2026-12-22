@@ -138,6 +138,18 @@ extension DocumentController {
         return true
     }
 
+    func toggleCheckboxes() {
+        let range = paragraphRange
+        perform("Case à cocher") {
+            engine.updateTextBlocks(range) { block in
+                if block.kind == .checkbox {
+                    block.isChecked.toggle()
+                }
+            }
+            return selection
+        }
+    }
+
     func toggleCheckbox(at index: Int) {
         perform("Case à cocher") {
             engine.updateTextBlocks(DocumentRange(DocumentPosition(block: index, offset: 0))) { $0.isChecked.toggle() }
@@ -372,6 +384,13 @@ extension DocumentController {
             engine.setContent(.image(image.resized(toWidth: width, limit: format.contentWidth, ceiling: format.contentHeight)), at: index)
             return selection
         }
+    }
+
+    func scaleImage(by factor: Double) {
+        guard let selected = selectedImage else {
+            return
+        }
+        resizeImage(at: selected.index, toWidth: selected.image.width * factor)
     }
 
     func setImageName(_ name: String, at index: Int) {

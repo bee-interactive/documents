@@ -1,0 +1,205 @@
+import AppKit
+import DocCore
+import DocStore
+import SwiftUI
+
+struct SettingsView: View {
+    static let windowID = "settings"
+    static let height = 640.0
+    static let site = URL(string: "https://www.bee-interactive.ch")!
+
+    let library: Library
+    @Bindable var preferences: Preferences
+    var open: (URL) -> Void = { NSWorkspace.shared.open($0) }
+    @State private var window = WindowBox()
+    @State private var confirmsEmptying = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                TrafficLights(minimizes: false, zooms: false)
+                Spacer(minLength: 0)
+            }
+            .padding(.leading, 15)
+            .frame(height: 44)
+            .background(WindowDragArea(color: Palette.windowBackground))
+            ScrollView {
+                sections
+            }
+            .scrollIndicators(.never)
+        }
+        .ignoresSafeArea()
+        .frame(width: 560, height: Self.height)
+        .background(Color(Palette.windowBackground))
+        .focusEffectDisabled()
+        .environment(window)
+        .background(WindowChrome(box: window))
+        .onChange(of: library.trashed.isEmpty) {
+            confirmsEmptying = false
+        }
+    }
+
+    var sections: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            SettingsSection(title: "Apparence") {
+                SettingsRow(title: "Thème") {
+                    SegmentedChoice(label: "Thème", options: AppearanceChoice.allCases, selection: $preferences.appearance, title: \.title)
+                }
+            }
+            SettingsSection(title: "Saisie") {
+                SettingsRow(title: "Guillemets et apostrophes typographiques") {
+                    SwitchControl(label: "Guillemets et apostrophes typographiques", isOn: $preferences.usesTypography)
+                }
+            }
+            SettingsSection(title: "Expéditeur") {
+                SettingsField(title: "Nom", text: $preferences.sender.name)
+                SettingsSeparator()
+                SettingsField(title: "Adresse", text: $preferences.sender.address)
+                SettingsSeparator()
+                SettingsField(title: "NPA et localité", text: $preferences.sender.city)
+                SettingsSeparator()
+                SettingsField(title: "E-mail", text: $preferences.sender.email)
+                SettingsSeparator()
+                SettingsField(title: "Téléphone", text: $preferences.sender.phone)
+            }
+            SettingsSection(title: "iCloud") {
+                SettingsRow(title: "État") {
+                    status
+                }
+                SettingsSeparator()
+                SettingsRow(title: "Dernière synchronisation") {
+                    TimelineView(.periodic(from: .now, by: 30)) { context in
+                        SettingsValue(text: Self.describe(library.lastSync, now: context.date))
+                    }
+                    TextButton(title: library.isSyncing ? "Synchronisation…" : "Synchroniser", role: .secondary) {
+                        Task {
+                            await library.syncNow()
+                        }
+                    }
+                    .disabled(!canSync)
+                }
+            }
+            SettingsSection(title: "Corbeille") {
+                SettingsRow(title: "Suppression définitive") {
+                    SegmentedChoice(label: "Suppression définitive", options: TrashRetention.allCases, selection: $preferences.retention, title: \.title)
+                }
+                SettingsSeparator()
+                SettingsRow(title: Self.count(library.trashed.count)) {
+                    TextButton(title: confirmsEmptying ? "Confirmer" : "Vider la corbeille", role: .destructive) {
+                        emptyTrash()
+                    }
+                    .disabled(library.trashed.isEmpty)
+                }
+            }
+            about
+        }
+        .padding(.horizontal, 28)
+        .padding(.top, 12)
+        .padding(.bottom, 28)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    var about: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            Button {
+                open(Self.site)
+            } label: {
+                BeeLogo()
+                    .frame(height: 43)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(PressableStyle())
+            .accessibilityLabel("Bee Interactive")
+            .frame(maxWidth: .infinity)
+            .padding(.top, 8)
+            SettingsSection {
+                SettingsRow(title: "Version") {
+                    SettingsValue(text: Self.version(Bundle.main.infoDictionary))
+                        .textSelection(.enabled)
+                }
+                SettingsSeparator()
+                SettingsRow(title: "Présentation") {
+                    LinkButton(title: "Revoir") {
+                        preferences.replayOnboarding()
+                        window.window?.performClose(nil)
+                    }
+                }
+            }
+            SettingsSection(title: "Crédits") {
+                SettingsRow(title: "Yves Engetschwiler, Bee Interactive") {
+                    LinkButton(title: "Site") {
+                        open(Self.site)
+                    }
+                }
+            }
+        }
+    }
+
+    var status: some View {
+        HStack(spacing: 7) {
+            Circle()
+                .fill(Color(isConnected ? Palette.accent : Palette.secondaryText))
+                .frame(width: 7, height: 7)
+            SettingsValue(text: Self.statusText(library.cloudStatus, offline: library.isOffline))
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    var isConnected: Bool {
+        library.cloudStatus == .available && !library.isOffline
+    }
+
+    var canSync: Bool {
+        (library.cloudStatus == .available || library.cloudStatus == .full) && !library.isOffline && !library.isSyncing
+    }
+
+    func emptyTrash() {
+        guard confirmsEmptying else {
+            confirmsEmptying = true
+            return
+        }
+        confirmsEmptying = false
+        library.emptyTrash()
+    }
+
+    static func statusText(_ status: CloudStatus, offline: Bool) -> String {
+        switch status {
+        case .available: offline ? "Hors ligne" : "Connecté"
+        case .inactive: "Inactif"
+        case .signedOut: "Déconnecté"
+        case .unavailable: "Indisponible"
+        case .full: "Espace plein"
+        case .accountChanged: "Autre compte"
+        }
+    }
+
+    static func describe(_ date: Date?, now: Date) -> String {
+        guard let date else {
+            return "Jamais"
+        }
+        guard now.timeIntervalSince(date) >= 60 else {
+            return "À l’instant"
+        }
+        let formatter = RelativeDateTimeFormatter()
+        formatter.locale = Locale(identifier: "fr_CH")
+        formatter.dateTimeStyle = .named
+        formatter.unitsStyle = .full
+        return formatter.localizedString(for: date, relativeTo: now)
+    }
+
+    static func count(_ documents: Int) -> String {
+        switch documents {
+        case 0: "Corbeille vide"
+        case 1: "1 document"
+        default: "\(documents) documents"
+        }
+    }
+
+    static func version(_ info: [String: Any]?) -> String {
+        let short = info?["CFBundleShortVersionString"] as? String ?? "?"
+        guard let build = info?["CFBundleVersion"] as? String else {
+            return short
+        }
+        return "\(short) (\(build))"
+    }
+}

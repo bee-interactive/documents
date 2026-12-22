@@ -19,10 +19,15 @@ struct TextDocumentTests {
 
     @Test func aSubjectWinsOverTheFirstLine() {
         var contents = [text("Claire Monnier"), .text(TextBlock(.body, .placeholder("Objet"), isSubject: true)), .divider]
-        #expect(TextDocument.automaticTitle(for: contents) == "Claire Monnier")
+        #expect(TextDocument.automaticTitle(for: contents).isEmpty)
         contents[1] = .text(TextBlock(.body, "Renouvellement", isSubject: true))
         #expect(TextDocument.titleSource(in: contents)?.index == 1)
         #expect(TextDocument.automaticTitle(for: contents) == "Renouvellement")
+    }
+
+    @Test func aLineStartingWithAnEmptyFieldIsNotATitle() {
+        let contents = [BlockContent.text(TextBlock(.body, .placeholder("Lieu") + ", le 22 décembre 2026")), text("Chère Madame,")]
+        #expect(TextDocument.titleSource(in: contents)?.index == 1)
     }
 
     @Test func longTitlesStopAtAWord() {

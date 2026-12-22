@@ -55,7 +55,7 @@ public struct Letter: Sendable {
             let space = LetterLayout.recipientSpace(below: sender.count)
             blocks.append(TextBlock(.body, .joined(recipient, separator: StyledText.lineBreak), indent: indent, spaceBefore: space))
         }
-        blocks.append(TextBlock(.body, placeAndDate, indent: indent, spaceBefore: blocks.isEmpty ? 0 : 30))
+        blocks.append(TextBlock(.body, placeAndDate, alignment: .right, spaceBefore: blocks.isEmpty ? 0 : 30))
         if var subject {
             subject.restyle(0..<subject.count) { $0.traits.insert(.bold) }
             blocks.append(TextBlock(.body, subject, spaceBefore: 24, isSubject: true))

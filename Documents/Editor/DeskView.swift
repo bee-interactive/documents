@@ -197,6 +197,15 @@ final class DeskScrollView: NSScrollView {
         fit()
     }
 
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        guard event.modifierFlags.intersection(.deviceIndependentFlagsMask).subtracting([.shift, .numericPad, .capsLock]) == .command,
+              let key = event.charactersIgnoringModifiers, key == "=" || key == "+" else {
+            return super.performKeyEquivalent(with: event)
+        }
+        zoom(up: true)
+        return true
+    }
+
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         if window != nil {

@@ -1,10 +1,103 @@
+import AppKit
+import CloudKit
+import DocCore
+import DocStore
 import SwiftUI
+
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    let library = Library.load(store: DocumentStore.standard(), images: ImageStore.standard(), versions: HistoryStore.standard())
+    let preferences = Preferences()
+    let network = NetworkMonitor()
+    var accountObserver: (any NSObjectProtocol)?
+
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        preferences.apply()
+        SpellChecking.prepare()
+        let preferences = preferences
+        library.smartTypography = { preferences.usesTypography }
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        let library = library
+        network.start { online in
+            library.isOffline = !online
+        }
+        guard CloudEntitlement.isPresent else {
+            Task {
+                await library.collectImages()
+            }
+            return
+        }
+        let container = CKContainer(identifier: CloudRecords.containerIdentifier)
+        let sync = CloudSync(
+            host: library,
+            ledger: LedgerStore.standard(),
+            account: ContainerAccount(container: container),
+            outgoing: CloudSync.standardOutgoing(),
+            makeEngine: CloudKitEngine.factory(container: container)
+        )
+        library.connect(sync)
+        accountObserver = NotificationCenter.default.addObserver(forName: .CKAccountChanged, object: nil, queue: nil) { @Sendable _ in
+            Task {
+                await sync.refreshAccount()
+            }
+        }
+        NSApp.registerForRemoteNotifications()
+    }
+
+    func applicationDidBecomeActive(_ notification: Notification) {
+        guard let sync = library.sync else {
+            return
+        }
+        Task {
+            await sync.fetch()
+        }
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        FileImport.open(urls, in: library)
+    }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        Task {
+            await library.prepareToQuit()
+            sender.reply(toApplicationShouldTerminate: true)
+        }
+        return .terminateLater
+    }
+}
 
 @main
 struct DocumentsApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+
+    var library: Library {
+        delegate.library
+    }
+
     var body: some Scene {
         WindowGroup {
-            Color(Palette.windowBackground)
+            RootView(library: library, preferences: delegate.preferences)
+                .frame(minWidth: 800, minHeight: 500)
         }
+        .windowStyle(.hiddenTitleBar)
+        .windowResizability(.contentMinSize)
+        .defaultSize(width: 1180, height: 760)
+        .commands {
+            SettingsCommands()
+            FileCommands(library: library, preferences: delegate.preferences)
+            EditCommands(library: library)
+            ViewCommands(library: library)
+            FormatCommands(library: library)
+        }
+
+        Window("Réglages", id: SettingsView.windowID) {
+            SettingsView(library: library, preferences: delegate.preferences)
+        }
+        .windowStyle(.hiddenTitleBar)
+        .windowResizability(.contentSize)
+        .restorationBehavior(.disabled)
+        .defaultPosition(.center)
+        .commandsRemoved()
     }
 }

@@ -11,6 +11,14 @@ protocol DocumentEditing: AnyObject {
     func selectionChanged()
     func typingStyleChanged()
     func revealSelection()
+    func selectionFrame() -> CGRect?
+    func zoom(_ change: ZoomChange)
+}
+
+enum ZoomChange {
+    case larger
+    case smaller
+    case reset
 }
 
 final class TypingSession {
@@ -37,8 +45,7 @@ final class DocumentController: Identifiable {
     var pageCount = 1
     var currentPage = 1
     var wordCount = 0
-    var showsHistory = false
-    var pendingOutput: OutputRequest?
+    var linkRequest = 0
     @ObservationIgnored let undoManager = UndoManager()
     @ObservationIgnored weak var editor: (any DocumentEditing)?
     @ObservationIgnored var onChange: ((DocumentController) -> Void)?
@@ -186,6 +193,20 @@ final class DocumentController: Identifiable {
         register(edit, name: name, restoring: before)
         editor?.modelChanged()
         editor?.revealSelection()
+    }
+
+    func undo() {
+        editor?.commitEditing()
+        if undoManager.canUndo {
+            undoManager.undo()
+        }
+    }
+
+    func redo() {
+        editor?.commitEditing()
+        if undoManager.canRedo {
+            undoManager.redo()
+        }
     }
 
     func register(_ edit: DocumentEdit, name: String, restoring: DocumentRange) {

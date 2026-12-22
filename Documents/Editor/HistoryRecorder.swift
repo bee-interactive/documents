@@ -5,13 +5,12 @@ import Foundation
 final class HistoryRecorder {
     let store: HistoryStore
     let id: DocumentID
-    private(set) var latest: Date?
+    private(set) lazy var latest = store.versions(of: id).first?.date
     var now: () -> Date = { Date() }
 
     init(store: HistoryStore, id: DocumentID) {
         self.store = store
         self.id = id
-        latest = store.versions(of: id).first?.date
     }
 
     func snapshotIfDue(of document: TextDocument) -> TextDocument? {

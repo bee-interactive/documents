@@ -107,20 +107,21 @@ public struct TextDocument: Sendable, Equatable, Identifiable {
 
     public static func titleSource(in contents: [BlockContent]) -> (index: Int, title: String)? {
         func line(_ block: TextBlock) -> String? {
+            guard block.isSubject || block.content.isEmpty || !block.content.style(at: 0).isPlaceholder else {
+                return nil
+            }
             let lines = block.content.withoutPlaceholders.text.components(separatedBy: StyledText.lineBreak)
             return lines.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.first { !$0.isEmpty }
         }
-        var first: (index: Int, title: String)?
+        if let subject = contents.firstIndex(where: { $0.textBlock?.isSubject == true }) {
+            return contents[subject].textBlock.flatMap(line).map { (subject, shortened($0)) }
+        }
         for (index, content) in contents.enumerated() {
-            guard let block = content.textBlock, first == nil || block.isSubject, let text = line(block) else {
-                continue
-            }
-            if block.isSubject {
+            if let text = content.textBlock.flatMap(line) {
                 return (index, shortened(text))
             }
-            first = (index, shortened(text))
         }
-        return first
+        return nil
     }
 
     static func shortened(_ text: String) -> String {

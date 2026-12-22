@@ -41,6 +41,59 @@ struct SettingsRow<Trailing: View>: View {
     }
 }
 
+struct SettingsField: View {
+    let title: String
+    @Binding var text: String
+    @FocusState private var isFocused: Bool
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(title)
+                .font(.system(size: 13))
+                .foregroundStyle(Color(Palette.text))
+                .accessibilityHidden(true)
+            TextField("", text: $text)
+                .textFieldStyle(.plain)
+                .font(.system(size: 13))
+                .foregroundStyle(Color(Palette.text))
+                .multilineTextAlignment(.trailing)
+                .focused($isFocused)
+                .accessibilityLabel(title)
+        }
+        .padding(.horizontal, 14)
+        .frame(minHeight: 46)
+        .contentShape(Rectangle())
+        .onTapGesture { isFocused = true }
+    }
+}
+
+struct SwitchControl: View {
+    let label: String
+    @Binding var isOn: Bool
+
+    var body: some View {
+        Button {
+            isOn.toggle()
+        } label: {
+            Capsule()
+                .fill(Color(isOn ? Palette.accent : Palette.segmentTrack))
+                .frame(width: 36, height: 22)
+                .overlay(alignment: isOn ? .trailing : .leading) {
+                    Circle()
+                        .fill(Color.white)
+                        .shadow(color: Color(Palette.menuShadow), radius: 1, y: 0.5)
+                        .padding(2)
+                }
+                .animation(.easeOut(duration: 0.15), value: isOn)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityLabel(label)
+        .accessibilityValue(isOn ? "Activé" : "Désactivé")
+        .accessibilityAddTraits(.isToggle)
+    }
+}
+
 struct SettingsSeparator: View {
     var body: some View {
         Rectangle()

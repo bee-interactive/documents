@@ -1,5 +1,6 @@
 import AppKit
 import DocCore
+import SwiftUI
 
 enum ContextTarget: Equatable {
     case text
@@ -20,11 +21,18 @@ final class PageEditor: NSObject, DocumentEditing {
     private(set) var pages: [PageView] = []
     var onContextMenu: ((CGPoint, ContextTarget) -> Void)?
     var onImport: (([URL]) -> Bool)?
+    var onLetter: ((LetterTemplate) -> Void)? {
+        didSet {
+            refreshHint()
+        }
+    }
+    private var hint: NSHostingView<BlankHint>?
     private var isApplying = false
     private var isTyping = false
     private var beforeTyping: DocumentRange?
     private var showsMatches = false
     private var isFocusPending = true
+    var takesFocus = true
 
     init(controller: DocumentController) {
         self.controller = controller
@@ -68,13 +76,17 @@ final class PageEditor: NSObject, DocumentEditing {
 
     func appeared() {
         scroll.fit()
-        guard isFocusPending else {
+        guard isFocusPending, takesFocus else {
             return
         }
         isFocusPending = false
-        DispatchQueue.main.async { [weak self] in
-            self?.focusText()
-        }
+        focusText()
+    }
+
+    func close() {
+        NotificationCenter.default.removeObserver(scroll)
+        hint?.removeFromSuperview()
+        pages.forEach { $0.text.editor = nil }
     }
 
     func focusText() {
@@ -159,7 +171,23 @@ final class PageEditor: NSObject, DocumentEditing {
     func refreshOverlays() {
         refreshMatches()
         refreshHandles()
+        refreshHint()
         updateStatus()
+    }
+
+    func refreshHint() {
+        guard controller.isBlank, !controller.isTrashed, layout.storage.length == 1, let onLetter else {
+            hint?.removeFromSuperview()
+            hint = nil
+            return
+        }
+        guard hint == nil else {
+            return
+        }
+        let view = NSHostingView(rootView: BlankHint(open: onLetter))
+        view.frame = NSRect(x: PageFormat.margin, y: PageFormat.margin, width: format.contentWidth, height: 130)
+        pages[0].addSubview(view)
+        hint = view
     }
 
     func refreshMatches() {
@@ -256,6 +284,24 @@ final class PageEditor: NSObject, DocumentEditing {
         desk.scrollToVisible(rect.insetBy(dx: -24, dy: -36))
     }
 
+    func selectionFrame() -> CGRect? {
+        guard let content = scroll.window?.contentView else {
+            return nil
+        }
+        let place = layout.frame(of: layout.characters(in: controller.selection))
+        let text = pages[place.page].text
+        let rect = content.convert(place.rect.offsetBy(dx: text.origin.x, dy: text.origin.y), from: text)
+        return CGRect(x: rect.minX, y: content.isFlipped ? rect.minY : content.bounds.height - rect.maxY, width: rect.width, height: rect.height)
+    }
+
+    func zoom(_ change: ZoomChange) {
+        switch change {
+        case .larger: scroll.zoom(up: true)
+        case .smaller: scroll.zoom(up: false)
+        case .reset: scroll.resetZoom()
+        }
+    }
+
     func imagesArrived(_ ids: Set<ImageID>) {
         layout.refresh { content in
             content.imageBlock.map { ids.contains($0.image) } ?? false
@@ -325,6 +371,7 @@ final class PageEditor: NSObject, DocumentEditing {
         guard !view.hasMarkedText() else {
             layout.remeasure(index)
             syncPages()
+            refreshHint()
             return
         }
         commitNativeEdit()
@@ -606,6 +653,24 @@ final class PageEditor: NSObject, DocumentEditing {
             cursor = NSMaxRange(range)
         }
         return nil
+    }
+
+    func learn(_ range: NSRange) {
+        let word = (layout.storage.string as NSString).substring(with: range)
+        NSSpellChecker.shared.learnWord(word)
+        recheck()
+    }
+
+    func ignore(_ range: NSRange) {
+        let word = (layout.storage.string as NSString).substring(with: range)
+        NSSpellChecker.shared.ignoreWord(word, inSpellDocumentWithTag: pages[0].text.spellCheckerDocumentTag)
+        recheck()
+    }
+
+    func recheck() {
+        layout.manager.removeTemporaryAttribute(.spellingState, forCharacterRange: NSRange(location: 0, length: layout.storage.length))
+        pages[0].text.isContinuousSpellCheckingEnabled = false
+        pages[0].text.isContinuousSpellCheckingEnabled = true
     }
 
     func replaceMisspelling(_ range: NSRange, with word: String) {

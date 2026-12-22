@@ -1,0 +1,107 @@
+import AppKit
+import DocCore
+import Observation
+
+enum AppearanceChoice: String, CaseIterable {
+    case automatic
+    case light
+    case dark
+
+    var title: String {
+        switch self {
+        case .automatic: "Automatique"
+        case .light: "Clair"
+        case .dark: "Sombre"
+        }
+    }
+
+    var appearance: NSAppearance? {
+        switch self {
+        case .automatic: nil
+        case .light: NSAppearance(named: .aqua)
+        case .dark: NSAppearance(named: .darkAqua)
+        }
+    }
+}
+
+enum TrashRetention: Int, CaseIterable {
+    case week = 7
+    case month = 30
+    case quarter = 90
+    case never = 0
+
+    static let key = "trashRetention"
+
+    var title: String {
+        self == .never ? "Jamais" : "\(rawValue) jours"
+    }
+
+    var interval: TimeInterval? {
+        self == .never ? nil : TimeInterval(rawValue) * 86_400
+    }
+
+    static func stored(in defaults: UserDefaults) -> TrashRetention {
+        (defaults.object(forKey: key) as? Int).flatMap(TrashRetention.init) ?? .month
+    }
+}
+
+@Observable
+final class Preferences {
+    static let appearanceKey = "appearance"
+    static let onboardingKey = "onboardingSeen"
+    static let typographyKey = "smartTypography"
+    static let senderKey = "sender"
+
+    @ObservationIgnored let defaults: UserDefaults
+    @ObservationIgnored let applyAppearance: (NSAppearance?) -> Void
+
+    var appearance: AppearanceChoice {
+        didSet {
+            defaults.set(appearance.rawValue, forKey: Self.appearanceKey)
+            apply()
+        }
+    }
+
+    var retention: TrashRetention {
+        didSet {
+            defaults.set(retention.rawValue, forKey: TrashRetention.key)
+        }
+    }
+
+    var usesTypography: Bool {
+        didSet {
+            defaults.set(usesTypography, forKey: Self.typographyKey)
+        }
+    }
+
+    var sender: Sender {
+        didSet {
+            defaults.set(try? JSONEncoder().encode(sender), forKey: Self.senderKey)
+        }
+    }
+
+    var showsOnboarding: Bool
+
+    init(defaults: UserDefaults = .standard, applyAppearance: @escaping (NSAppearance?) -> Void = { NSApp?.appearance = $0 }) {
+        self.defaults = defaults
+        self.applyAppearance = applyAppearance
+        appearance = defaults.string(forKey: Self.appearanceKey).flatMap(AppearanceChoice.init) ?? .automatic
+        retention = TrashRetention.stored(in: defaults)
+        usesTypography = defaults.object(forKey: Self.typographyKey) as? Bool ?? true
+        sender = defaults.data(forKey: Self.senderKey).flatMap { try? JSONDecoder().decode(Sender.self, from: $0) } ?? Sender()
+        showsOnboarding = !defaults.bool(forKey: Self.onboardingKey)
+    }
+
+    func apply() {
+        applyAppearance(appearance.appearance)
+    }
+
+    func finishOnboarding() {
+        showsOnboarding = false
+        defaults.set(true, forKey: Self.onboardingKey)
+    }
+
+    func replayOnboarding() {
+        showsOnboarding = true
+    }
+}
