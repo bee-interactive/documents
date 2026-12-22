@@ -88,7 +88,7 @@ final class Library: SyncHost {
         let saved = defaults.string(forKey: selectionKey).flatMap(UUID.init(uuidString:)).map(DocumentID.init)
         if seeded {
             library.selectedID = TravelDocument.id
-        } else if let saved, library.documents.contains(where: { $0.id == saved }) {
+        } else if let saved, library.visible.contains(where: { $0.id == saved }) {
             library.selectedID = saved
         }
         library.lastSync = defaults.object(forKey: lastSyncKey) as? Date

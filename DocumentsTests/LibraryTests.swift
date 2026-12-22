@@ -94,6 +94,18 @@ struct LibraryTests {
     }
 
     @Test
+    func launchingNeverOpensATrashedDocument() async {
+        let library = folder.library()
+        let trashed = library.visible[0]
+        library.delete(trashed)
+        library.selectedID = trashed.id
+        await library.flush()
+        let again = folder.library()
+        #expect(again.trashed.map(\.id) == [trashed.id])
+        #expect(again.selected === again.visible[0])
+    }
+
+    @Test
     func emptyingTheTrashRemovesHistoryToo() async throws {
         let library = folder.library()
         let doomed = library.visible[0]
