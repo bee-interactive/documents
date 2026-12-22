@@ -300,10 +300,12 @@ struct ContextMenuClickTests {
         controller.select(DocumentRange(block: 1, 0..<4))
         #expect(controller.setLink("example.ch"))
         harness.popups.dismiss()
+        harness.settle()
         controller.select(DocumentRange(block: 1, 0..<4))
         controller.linkRequest += 1
         harness.settle()
         harness.snapshot("panel-link-existing")
+        #expect((harness.window.firstResponder as? NSTextView)?.string == "https://example.ch")
     }
 }
 
