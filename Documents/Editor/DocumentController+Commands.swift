@@ -158,7 +158,14 @@ extension DocumentController {
     }
 
     func insertBreak() {
-        let range = selection
+        let range = engine.clamped(selection)
+        if activeBlock.isObject, range.start.block == range.end.block, !range.isEmpty {
+            perform("Nouveau paragraphe") {
+                engine.insert([.text(TextBlock())], at: range.start.block + 1)
+                return DocumentRange(DocumentPosition(block: range.start.block + 1, offset: 0))
+            }
+            return
+        }
         perform("Nouveau paragraphe") {
             let start = range.isEmpty ? range.start : engine.delete(range)
             return DocumentRange(engine.split(at: start))

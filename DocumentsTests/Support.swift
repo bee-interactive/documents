@@ -69,11 +69,6 @@ enum Picture {
     }
 }
 
-@MainActor
-func board() -> NSPasteboard {
-    NSPasteboard(name: NSPasteboard.Name("documents-\(UUID().uuidString)"))
-}
-
 extension EditorHarness {
     func event(_ type: NSEvent.EventType, block: Int, offset: Int, modifiers: NSEvent.ModifierFlags = [], shift: NSPoint = .zero) -> (event: NSEvent, view: PageTextView) {
         let layout = editor.layout

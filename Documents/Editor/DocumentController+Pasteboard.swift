@@ -81,8 +81,9 @@ extension DocumentController {
         let range = selection
         perform("Coller") {
             let start = range.isEmpty ? range.start : engine.delete(range)
+            let isInTable = engine.content(at: start.block).tableBlock != nil
             let caret = engine.insert(blocks, at: start)
-            guard engine.content(at: caret.block).textBlock == nil, engine.content(at: start.block).tableBlock == nil || caret.block != start.block else {
+            guard engine.content(at: caret.block).textBlock == nil, !isInTable || caret.block != start.block else {
                 return DocumentRange(caret)
             }
             return DocumentRange(engine.paragraph(after: caret.block))

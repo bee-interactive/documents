@@ -351,7 +351,7 @@ public struct WordWriter {
         return Self.header + "<w:styles \(Self.declarations(["w"]))><w:docDefaults><w:rPrDefault><w:rPr>"
             + "<w:rFonts w:ascii=\"\(font)\" w:hAnsi=\"\(font)\" w:eastAsia=\"\(font)\" w:cs=\"\(font)\"/><w:sz w:val=\"22\"/><w:lang w:val=\"fr-CH\"/></w:rPr></w:rPrDefault>"
             + "<w:pPrDefault><w:pPr><w:spacing w:after=\"\(Self.twips(TextKind.spaceAfter))\" w:line=\"\(Self.twips(TextKind.body.lineHeight))\" w:lineRule=\"atLeast\"/></w:pPr></w:pPrDefault></w:docDefaults>"
-            + "<w:style w:type=\"paragraph\" w:default=\"1\" w:styleId=\"Normal\"><w:name w:val=\"Normal\"/><w:qFormat/></w:style>"
+            + "<w:style w:type=\"paragraph\" w:default=\"1\" w:styleId=\"Normal\"><w:name w:val=\"Normal\"/><w:qFormat/><w:rPr><w:rFonts w:ascii=\"\(font)\" w:hAnsi=\"\(font)\" w:eastAsia=\"\(font)\" w:cs=\"\(font)\"/><w:sz w:val=\"22\"/></w:rPr></w:style>"
             + heading("Titre1", 1, .title) + heading("Titre2", 2, .subtitle) + heading("Titre3", 3, .heading)
             + style("Citation", "Quote", "<w:pBdr><w:left w:val=\"single\" w:sz=\"18\" w:space=\"10\" w:color=\"D2D2D7\"/></w:pBdr><w:ind w:left=\"360\"/>")
             + style("Listepuces", "List Bullet") + style("Listenumros", "List Number") + style("Caseacocher", "Case à cocher")

@@ -14,12 +14,12 @@ final class EditorHarness {
     let editor: PageEditor
     let window: KeyableWindow
 
-    init(_ contents: [BlockContent] = [.text(TextBlock())], format: PageFormat = .a4, history: HistoryRecorder? = nil, images: ImageLibrary = ImageLibrary()) {
+    init(_ contents: [BlockContent] = [.text(TextBlock())], format: PageFormat = .a4, versions: HistoryStore? = nil, images: ImageLibrary = ImageLibrary()) {
         var clock = HybridLogicalClock(node: UUID())
         var document = TextDocument(contents: contents, stamp: clock.tick())
         document.format = Register(format, stamp: clock.tick())
         controller = DocumentController(document: document, node: clock.node, images: images)
-        controller.history = history
+        controller.history = versions.map { HistoryRecorder(store: $0, id: document.id) }
         editor = PageEditor(controller: controller)
         controller.editor = editor
         window = KeyableWindow(contentRect: NSRect(x: 0, y: 0, width: 900, height: 700), styleMask: [.titled], backing: .buffered, defer: false)
