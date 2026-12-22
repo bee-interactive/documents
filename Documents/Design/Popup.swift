@@ -42,11 +42,11 @@ final class PopupCenter {
             return
         }
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            guard event.keyCode == 53 else {
+            guard event.keyCode == 53, let self else {
                 return event
             }
             MainActor.assumeIsolated {
-                self?.dismiss()
+                self.dismiss()
             }
             return nil
         }

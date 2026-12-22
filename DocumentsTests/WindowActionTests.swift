@@ -120,6 +120,20 @@ struct ToolbarClickTests {
 @MainActor
 struct MoreMenuClickTests {
     @Test
+    func aMenuLeftOpenDoesNotKeepEscape() {
+        var center: PopupCenter? = PopupCenter()
+        center?.installMonitor()
+        weak let released = center
+        center = nil
+        #expect(released == nil)
+        let harness = WindowHarness()
+        harness.click(1154, 26)
+        #expect(harness.popups.isOpen("more"))
+        harness.key(53, "\u{1B}")
+        #expect(!harness.popups.isOpen("more"))
+    }
+
+    @Test
     func theMoreMenuDrillsIntoFormatsAndFonts() throws {
         let harness = WindowHarness()
         let controller = try #require(harness.library.selected)

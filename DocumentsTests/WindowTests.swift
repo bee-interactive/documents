@@ -5,6 +5,8 @@ import Testing
 
 @MainActor
 final class WindowHarness {
+    private static var latestPopups: PopupCenter?
+
     let library: Library
     let preferences: Preferences
     let popups = PopupCenter()
@@ -12,6 +14,8 @@ final class WindowHarness {
     let hosting: NSView
 
     init(library: Library = Library.testing(), preferences: Preferences = .testing(), size: CGSize = CGSize(width: 1180, height: 760), dark: Bool = false) {
+        Self.latestPopups?.dismiss()
+        Self.latestPopups = popups
         self.library = library
         self.preferences = preferences
         window = KeyableWindow(contentRect: CGRect(origin: .zero, size: size), styleMask: [.titled, .fullSizeContentView, .resizable], backing: .buffered, defer: false)
