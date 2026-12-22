@@ -243,7 +243,7 @@ public struct WordWriter {
         let widths = table.widths.map { Int((Double(total) * $0).rounded()) }
         let edges = ["top", "left", "bottom", "right", "insideH", "insideV"].map { "<w:\($0) w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"C7C7CC\"/>" }.joined()
         var xml = "<w:tbl><w:tblPr><w:tblW w:w=\"\(total)\" w:type=\"dxa\"/><w:tblBorders>\(edges)</w:tblBorders><w:tblLayout w:type=\"fixed\"/>"
-        xml += "<w:tblCellMar><w:top w:w=\"80\" w:type=\"dxa\"/><w:left w:w=\"120\" w:type=\"dxa\"/><w:bottom w:w=\"80\" w:type=\"dxa\"/><w:right w:w=\"120\" w:type=\"dxa\"/></w:tblCellMar></w:tblPr>"
+        xml += "<w:tblCellMar><w:top w:w=\"100\" w:type=\"dxa\"/><w:left w:w=\"120\" w:type=\"dxa\"/><w:bottom w:w=\"100\" w:type=\"dxa\"/><w:right w:w=\"120\" w:type=\"dxa\"/></w:tblCellMar></w:tblPr>"
         xml += "<w:tblGrid>" + widths.map { "<w:gridCol w:w=\"\($0)\"/>" }.joined() + "</w:tblGrid>"
         for (row, cells) in table.rows.enumerated() {
             xml += "<w:tr><w:trPr><w:cantSplit/>\(row == 0 ? "<w:tblHeader/>" : "")</w:trPr>"
@@ -356,7 +356,7 @@ public struct WordWriter {
             + style("Citation", "Quote", "<w:pBdr><w:left w:val=\"single\" w:sz=\"18\" w:space=\"10\" w:color=\"D2D2D7\"/></w:pBdr><w:ind w:left=\"360\"/>")
             + style("Listepuces", "List Bullet") + style("Listenumros", "List Number") + style("Caseacocher", "Case à cocher")
             + style("Tableau", "Tableau", "<w:spacing w:after=\"0\"/>") + style("EnTeteTableau", "En-tête de tableau", "<w:spacing w:after=\"0\"/>", "<w:b/>")
-            + "<w:style w:type=\"character\" w:styleId=\"Lienhypertexte\"><w:name w:val=\"Hyperlink\"/><w:rPr><w:color w:val=\"1F5A9E\"/><w:u w:val=\"single\"/></w:rPr></w:style></w:styles>"
+            + "<w:style w:type=\"character\" w:styleId=\"Lienhypertexte\"><w:name w:val=\"Hyperlink\"/><w:rPr><w:color w:val=\"\(Markup.hex(TextColor(rgb: Accent.light)))\"/><w:u w:val=\"single\"/></w:rPr></w:style></w:styles>"
     }
 
     static let bullets = ["•", "◦", "▪", "–"]
