@@ -3,6 +3,10 @@ import DocCore
 @testable import DocStore
 import Foundation
 
+enum Callback {
+    @TaskLocal static var isRunning = false
+}
+
 final class FakeEngine: SyncEngineDriver, @unchecked Sendable {
     let state: Data?
     var saves: [CKRecord.ID] = []
@@ -11,6 +15,7 @@ final class FakeEngine: SyncEngineDriver, @unchecked Sendable {
     var zones = 0
     var sends = 0
     var fetches = 0
+    var misuses = 0
     var failure: CKError?
 
     init(state: Data?) {
@@ -30,6 +35,7 @@ final class FakeEngine: SyncEngineDriver, @unchecked Sendable {
     }
 
     func send() async throws {
+        misuses += Callback.isRunning ? 1 : 0
         sends += 1
         if let failure {
             throw failure
@@ -37,6 +43,7 @@ final class FakeEngine: SyncEngineDriver, @unchecked Sendable {
     }
 
     func fetch() async throws {
+        misuses += Callback.isRunning ? 1 : 0
         fetches += 1
         if let failure {
             throw failure

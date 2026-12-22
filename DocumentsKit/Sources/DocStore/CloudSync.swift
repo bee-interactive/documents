@@ -113,12 +113,16 @@ public actor CloudSync {
         }
     }
 
+    func outsideCallbacks(_ work: @escaping @Sendable () async throws -> Void) async throws {
+        try await Task.detached { try await work() }.value
+    }
+
     public func fetch() async {
         guard let engine else {
             return
         }
         do {
-            try await engine.fetch()
+            try await outsideCallbacks(engine.fetch)
             await host.syncCompleted(at: Date())
         } catch {}
     }
@@ -128,8 +132,8 @@ public actor CloudSync {
             return
         }
         do {
-            try await engine.send()
-            try await engine.fetch()
+            try await outsideCallbacks(engine.send)
+            try await outsideCallbacks(engine.fetch)
             await host.syncCompleted(at: Date())
         } catch {}
     }
@@ -146,7 +150,7 @@ public actor CloudSync {
         }
         engine.add(saves: keys.map(CloudRecords.recordID), deletes: [], zone: !ledger.zoneReady)
         if sending {
-            try? await engine.send()
+            try? await outsideCallbacks(engine.send)
         }
     }
 
@@ -170,7 +174,7 @@ public actor CloudSync {
         let recordIDs = keys.map(CloudRecords.recordID)
         recordIDs.forEach(engine.removeSave)
         engine.add(saves: [], deletes: recordIDs, zone: false)
-        try? await engine.send()
+        try? await outsideCallbacks(engine.send)
     }
 
     func missingImages(of ids: [DocumentID]) async -> [RecordKey] {

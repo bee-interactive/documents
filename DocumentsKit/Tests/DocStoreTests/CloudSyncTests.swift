@@ -238,6 +238,54 @@ final class CloudSyncTests {
         }
     }
 
+    @Test func aConflictWithoutContentFetchesOutsideTheCallback() async throws {
+        let base = note("Partagé", ["un", "deux"])
+        let here = DocumentEngine(document: base, clock: HybridLogicalClock(node: UUID(), physicalTime: { 2_000 }))
+        here.insert(" ici", at: DocumentPosition(block: 0, offset: 2))
+        let there = DocumentEngine(document: base, clock: HybridLogicalClock(node: UUID(), physicalTime: { 3_000 }))
+        there.insert(" là", at: DocumentPosition(block: 1, offset: 4))
+        let local = here.document
+        let sync = try make([local])
+        await sync.start()
+        let engine = try #require(engine)
+        let mine = try #require(await sync.record(for: recordID(local)))
+        let bare = CKRecord(recordType: "Document", recordID: recordID(local))
+        let saves = engine.saves.count
+        await Callback.$isRunning.withValue(true) {
+            await sync.sent(saved: [], failed: [(mine, CKError(.serverRecordChanged, userInfo: [CKRecordChangedErrorServerRecordKey: bare]))], deleted: [], failedDeletes: [:])
+        }
+        #expect(engine.saves.count == saves)
+        #expect(await sync.ledger.pendingSaves[key(local)] != nil)
+        for _ in 0..<400 where engine.fetches == 0 {
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        #expect(engine.fetches == 1)
+        #expect(engine.misuses == 0)
+        let server = try serverRecord(for: there.document, in: root.appending(path: "Server"))
+        await Callback.$isRunning.withValue(true) {
+            await sync.received([server], deletions: [])
+        }
+        #expect(host.documents[local.id]?.contents.map(\.displayText) == ["un ici", "deux là"])
+        #expect(engine.saves.count == saves + 1)
+        #expect(engine.saves.last == recordID(local))
+        #expect(await sync.ledger.systemFields[key(local)] == CloudRecords.systemFields(of: server))
+    }
+
+    @Test func workStartedByACallbackLeavesIt() async throws {
+        let sync = try make()
+        await sync.start()
+        let engine = try #require(engine)
+        await Callback.$isRunning.withValue(true) {
+            await sync.fetch()
+            await sync.synchronize()
+            await sync.documentsChanged([first.id])
+            await sync.documentsDeleted([second.id])
+        }
+        #expect(engine.fetches == 2)
+        #expect(engine.sends == 3)
+        #expect(engine.misuses == 0)
+    }
+
     @Test func failuresRetryWhereItMakesSense() async throws {
         var ledger = SyncLedger(owner: "alice")
         ledger.zoneReady = true
