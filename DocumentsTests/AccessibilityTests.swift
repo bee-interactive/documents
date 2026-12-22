@@ -1,7 +1,6 @@
 import AppKit
 import DocCore
 import Testing
-@testable import DocumentsApp
 
 @MainActor
 struct AccessibilityTests {

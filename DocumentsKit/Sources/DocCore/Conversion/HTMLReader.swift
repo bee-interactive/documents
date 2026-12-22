@@ -327,10 +327,15 @@ public struct HTMLReader {
         inner.flush()
         var lines: [StyledText] = []
         for content in inner.result.contents {
-            if case let .text(block) = content {
+            switch content {
+            case let .text(block):
                 lines.append(block.kind.isList ? StyledText(PlainText.text(for: [content])) : block.content)
-            } else if case let .table(table) = content {
+            case let .table(table):
                 lines += table.rows.map { StyledText.joined($0.map(\.content), separator: " ") }
+            case let .image(image):
+                lines.append(StyledText(image.name))
+            case .divider, .pageBreak:
+                break
             }
         }
         let text = StyledText.joined(lines.filter { !$0.isEmpty }, separator: StyledText.lineBreak)

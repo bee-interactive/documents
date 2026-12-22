@@ -361,6 +361,10 @@ public struct MarkdownReader {
         while cursor < characters.count {
             switch characters[cursor] {
             case "\\": cursor += 1
+            case "`" where open == "[":
+                if let code = codeEnd(characters, from: cursor) {
+                    cursor = code.next - 1
+                }
             case open: depth += 1
             case close:
                 depth -= 1
