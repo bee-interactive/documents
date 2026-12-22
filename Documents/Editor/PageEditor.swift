@@ -75,6 +75,22 @@ final class PageEditor: NSObject, DocumentEditing {
         return controller.selection.isEmpty && end.block == layout.blocks.count - 1 && layout.blocks[end.block].content.isObject
     }
 
+    func hasReachedEnd(from before: DocumentRange) -> Bool {
+        let after = controller.selection
+        guard after != before, !isAtEnd else {
+            return true
+        }
+        guard before.isEmpty, before.start.block == layout.blocks.count - 1, let table = controller.engine.content(at: before.start.block).tableBlock else {
+            return false
+        }
+        let (start, end) = (table.cell(at: before.start.offset).position, table.cell(at: after.start.offset).position)
+        guard start == end else {
+            return end.row <= start.row
+        }
+        let (old, new) = (layout.frame(of: layout.characters(in: before)), layout.frame(of: layout.characters(in: after)))
+        return new.page == old.page && new.rect.minY <= old.rect.minY
+    }
+
     func appeared() {
         scroll.fit()
         guard isFocusPending, takesFocus else {

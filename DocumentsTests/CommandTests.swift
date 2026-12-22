@@ -229,6 +229,39 @@ struct CommandTests {
     }
 
     @Test
+    func theDownArrowLeavesAFinalTable() {
+        let harness = EditorHarness([.body("Avant"), .table(TableBlock(rowCount: 2, columnCount: 2))])
+        harness.select(1, 0)
+        harness.type("Date")
+        harness.view.moveDown(nil)
+        #expect(harness.kinds == [.body, nil])
+        harness.view.moveDown(nil)
+        harness.type("Après")
+        #expect(harness.kinds == [.body, nil, .body])
+        #expect(harness.texts.last == "Après")
+        #expect(harness.mismatch == nil)
+        harness.controller.undo()
+        harness.controller.undo()
+        harness.select(1, 7)
+        harness.type("Vevey")
+        harness.view.moveDown(nil)
+        harness.type("Fin")
+        #expect(harness.texts.last == "Fin")
+        #expect(harness.mismatch == nil)
+        let narrow = EditorHarness([.table(TableBlock(rowCount: 1, columnCount: 4))])
+        narrow.select(0, 0)
+        narrow.type("Une cellule assez longue pour tenir sur plusieurs lignes")
+        narrow.select(0, 0)
+        narrow.view.moveDown(nil)
+        #expect(narrow.kinds == [nil])
+        for _ in 0..<4 {
+            narrow.view.moveDown(nil)
+        }
+        #expect(narrow.kinds == [nil, .body])
+        #expect(narrow.selection == DocumentRange(DocumentPosition(block: 1, offset: 0)))
+    }
+
+    @Test
     func returnInsertsInsideAndAfterObjects() {
         let harness = EditorHarness([.divider, .body("Fin")])
         harness.select(0, 0, to: (0, 1))

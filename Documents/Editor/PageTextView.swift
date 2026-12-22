@@ -131,10 +131,10 @@ final class PageTextView: NSTextView {
     }
 
     override func moveDown(_ sender: Any?) {
-        let before = selectedRange()
+        let before = editor?.controller.selection
         super.moveDown(sender)
-        if selectedRange() == before || editor?.isAtEnd == true {
-            editor?.controller.appendParagraph()
+        if let editor, let before, editor.hasReachedEnd(from: before) {
+            editor.controller.appendParagraph()
         }
     }
 
