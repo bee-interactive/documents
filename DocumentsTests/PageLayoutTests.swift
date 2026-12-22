@@ -66,4 +66,20 @@ struct PageLayoutTests {
             }
         }
     }
+
+    @Test(arguments: [1.0, 1.25, 2.0, 3.0])
+    func tableLinesFillWholePixels(scale: Double) throws {
+        let context = try #require(CGContext(data: nil, width: 400, height: 400, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.scaleBy(x: scale, y: scale)
+        var thicknesses: Set<Double> = []
+        for step in 0..<20 {
+            for edge in HairlineBlock.edges(of: NSRect(x: 10 + Double(step) * 0.17, y: 12 + Double(step) * 0.31, width: 40.3, height: 20.6), width: 0.5) {
+                let device = context.convertToDeviceSpace(HairlineBlock.snapped(edge, in: context))
+                #expect(abs(device.minX - device.minX.rounded()) < 0.001)
+                #expect(abs(device.minY - device.minY.rounded()) < 0.001)
+                thicknesses.insert((min(device.width, device.height) * 100).rounded() / 100)
+            }
+        }
+        #expect(thicknesses == [max((0.5 * scale).rounded(), 1)])
+    }
 }
