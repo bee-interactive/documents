@@ -220,7 +220,8 @@ public struct MarkdownReader {
         }
         let level = min(indents.count - 1, TextKind.maximumLevel)
         let number = Int(item[2].dropLast())
-        let isFirst = restarts || result.contents.last?.textBlock?.kind.isList != true
+        let previous = result.contents.reversed().lazy.map(\.textBlock).first { ($0?.kind.isList != true) || ($0?.level ?? 0) <= level }
+        let isFirst = restarts || previous??.kind != .numbered || previous??.level != level
         restarts = false
         let collected = continuation(item[3])
         add(number == nil ? .bullet : .numbered, Self.join(collected), level: level, start: isFirst ? number : nil)
@@ -269,7 +270,7 @@ public struct MarkdownReader {
                 TableCell(plain(text), alignment: column < alignments.count ? alignments[column] : .left)
             }
         }
-        result.contents.append(.table(TableBlock(rows: table)))
+        result.contents.append(.table(TableBlock(rows: table).withPlainHeader))
     }
 
     mutating func plain(_ text: String) -> StyledText {
@@ -378,7 +379,7 @@ public struct MarkdownReader {
         if next < characters.count, characters[next] == "(", let end = Self.bracketEnd(characters, from: next, open: "(", close: ")") {
             let inner = String(characters[next + 1..<end]).trimmingCharacters(in: .whitespaces)
             let url = Self.groups("^<?([^\\s>]*)>?(?:\\s+[\"'(].*)?$", in: inner)?[1] ?? inner
-            return (url, end + 1)
+            return (url.replacingOccurrences(of: "\\\\([()])", with: "$1", options: .regularExpression), end + 1)
         }
         if next < characters.count, characters[next] == "[", let end = Self.bracketEnd(characters, from: next, open: "[", close: "]") {
             let name = String(characters[next + 1..<end])

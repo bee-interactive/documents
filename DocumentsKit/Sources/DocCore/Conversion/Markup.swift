@@ -73,36 +73,3 @@ enum Markup {
         return Data(base64Encoded: String(source[source.index(after: comma)...]), options: .ignoreUnknownCharacters)
     }
 }
-
-extension XMLElement {
-    var kids: [XMLElement] {
-        (children ?? []).compactMap { $0 as? XMLElement }
-    }
-
-    func kids(_ name: String) -> [XMLElement] {
-        kids.filter { $0.localName == name }
-    }
-
-    func kid(_ name: String) -> XMLElement? {
-        (children ?? []).lazy.compactMap { $0 as? XMLElement }.first { $0.localName == name }
-    }
-
-    func attr(_ name: String) -> String? {
-        attributes?.first { $0.localName == name }?.stringValue
-    }
-
-    func value(_ name: String) -> String? {
-        kid(name)?.attr("val")
-    }
-
-    func flag(_ name: String) -> Bool? {
-        guard let element = kid(name) else {
-            return nil
-        }
-        return !["0", "false", "off", "none"].contains(element.attr("val") ?? "1")
-    }
-
-    func descendants(_ name: String) -> [XMLElement] {
-        kids.flatMap { ($0.localName == name ? [$0] : []) + $0.descendants(name) }
-    }
-}

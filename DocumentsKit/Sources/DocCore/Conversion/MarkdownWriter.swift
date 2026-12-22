@@ -98,7 +98,7 @@ public enum MarkdownWriter {
                 piece = open + piece + close
             }
             if let link = run.style.link {
-                piece = "[\(piece)](\(link.replacingOccurrences(of: ")", with: "%29").replacingOccurrences(of: " ", with: "%20")))"
+                piece = "[\(piece)](\(link.replacingOccurrences(of: "[()]", with: "\\\\$0", options: .regularExpression).replacingOccurrences(of: " ", with: "%20")))"
             }
             return (text[..<range.lowerBound] + piece + text[range.upperBound...]).replacingOccurrences(of: StyledText.lineBreak, with: lineBreak)
         }.joined()

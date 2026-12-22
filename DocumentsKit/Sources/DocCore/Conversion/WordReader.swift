@@ -50,11 +50,11 @@ public struct WordReader {
         return result
     }
 
-    func part(_ name: String) -> XMLElement? {
+    func part(_ name: String) -> MarkupElement? {
         guard let data = try? archive.contents(of: name) else {
             return nil
         }
-        return try? XMLDocument(data: data, options: [.nodePreserveWhitespace, .nodeLoadExternalEntitiesNever]).rootElement()
+        return XMLTree.read(data)
     }
 
     mutating func readRelationships() {
@@ -139,7 +139,7 @@ public struct WordReader {
         }
     }
 
-    mutating func readPage(_ body: XMLElement) {
+    mutating func readPage(_ body: MarkupElement) {
         guard let size = body.descendants("pgSz").last, let width = size.attr("w").flatMap(Double.init), let height = size.attr("h").flatMap(Double.init) else {
             return
         }
@@ -151,8 +151,8 @@ public struct WordReader {
             guard let root = part(name) else {
                 continue
             }
-            let hasText = root.descendants("t").contains { !($0.stringValue ?? "").trimmingCharacters(in: .whitespaces).isEmpty }
-            let isPageNumber = root.descendants("instrText").contains { ($0.stringValue ?? "").contains("PAGE") }
+            let hasText = root.descendants("t").contains { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }
+            let isPageNumber = root.descendants("instrText").contains { $0.text.contains("PAGE") }
             if hasText, !isPageNumber {
                 blocks(in: root)
             }
@@ -168,9 +168,9 @@ public struct WordReader {
         }
     }
 
-    mutating func blocks(in container: XMLElement) {
+    mutating func blocks(in container: MarkupElement) {
         for element in container.kids {
-            switch element.localName {
+            switch element.name {
             case "p":
                 paragraph(element)
             case "tbl":
@@ -189,11 +189,11 @@ public struct WordReader {
         }
     }
 
-    func alternative(_ element: XMLElement) -> XMLElement? {
+    func alternative(_ element: MarkupElement) -> MarkupElement? {
         element.kid("Fallback") ?? element.kid("Choice")
     }
 
-    static func traits(_ properties: XMLElement?) -> InlineTraits {
+    static func traits(_ properties: MarkupElement?) -> InlineTraits {
         var traits: InlineTraits = []
         guard let properties else {
             return traits
@@ -213,7 +213,7 @@ public struct WordReader {
         return traits
     }
 
-    static func list(_ properties: XMLElement?) -> (id: Int, level: Int)? {
+    static func list(_ properties: MarkupElement?) -> (id: Int, level: Int)? {
         guard let numbering = properties?.kid("numPr") else {
             return nil
         }
@@ -238,7 +238,7 @@ public struct WordReader {
             case text(StyledText)
             case image(ImageBlock)
             case pageBreak
-            case box(XMLElement)
+            case box(MarkupElement)
         }
 
         var pieces: [Piece] = []
@@ -254,7 +254,7 @@ public struct WordReader {
         }
     }
 
-    mutating func paragraph(_ element: XMLElement) {
+    mutating func paragraph(_ element: MarkupElement) {
         let properties = element.kid("pPr")
         let style = resolved(properties?.value("pStyle"))
         var block = TextBlock(style.kind ?? .body)
@@ -352,9 +352,9 @@ public struct WordReader {
         block.start = number
     }
 
-    mutating func inline(_ container: XMLElement, style: InlineStyle, into pieces: inout Pieces) {
+    mutating func inline(_ container: MarkupElement, style: InlineStyle, into pieces: inout Pieces) {
         for element in container.kids {
-            switch element.localName {
+            switch element.name {
             case "r":
                 run(element, style: style, into: &pieces)
             case "hyperlink":
@@ -371,14 +371,14 @@ public struct WordReader {
             case "AlternateContent":
                 alternative(element).map { inline($0, style: style, into: &pieces) }
             case "oMath", "oMathPara":
-                pieces.add(StyledText(element.descendants("t").compactMap(\.stringValue).joined(), style: style))
+                pieces.add(StyledText(element.descendants("t").map(\.text).joined(), style: style))
             default:
                 break
             }
         }
     }
 
-    mutating func run(_ element: XMLElement, style: InlineStyle, into pieces: inout Pieces) {
+    mutating func run(_ element: MarkupElement, style: InlineStyle, into pieces: inout Pieces) {
         let properties = element.kid("rPr")
         guard properties?.flag("vanish") != true else {
             return
@@ -409,12 +409,12 @@ public struct WordReader {
         contents(of: element, style: style, into: &pieces)
     }
 
-    mutating func contents(of element: XMLElement, style: InlineStyle, into pieces: inout Pieces) {
+    mutating func contents(of element: MarkupElement, style: InlineStyle, into pieces: inout Pieces) {
         for child in element.kids {
-            switch child.localName {
+            switch child.name {
             case "t":
                 if field.isEmpty || fieldIsResult {
-                    pieces.add(StyledText(child.stringValue ?? "", style: style))
+                    pieces.add(StyledText(child.text, style: style))
                 }
             case "tab", "ptab":
                 pieces.add(StyledText("\t", style: style))
@@ -449,7 +449,7 @@ public struct WordReader {
         }
     }
 
-    mutating func symbol(_ element: XMLElement, style: InlineStyle, into pieces: inout Pieces) {
+    mutating func symbol(_ element: MarkupElement, style: InlineStyle, into pieces: inout Pieces) {
         guard let code = element.attr("char").flatMap({ UInt32($0, radix: 16) }), let scalar = Unicode.Scalar(code), !(0xE000...0xF8FF).contains(code) else {
             pieces.add(StyledText("•", style: style))
             omissions.insert("symboles")
@@ -458,7 +458,7 @@ public struct WordReader {
         pieces.add(StyledText(String(Character(scalar)), style: style))
     }
 
-    mutating func drawing(_ element: XMLElement, into pieces: inout Pieces) {
+    mutating func drawing(_ element: MarkupElement, into pieces: inout Pieces) {
         for box in element.descendants("txbxContent").prefix(1) {
             pieces.pieces.append(.box(box))
             return
@@ -501,14 +501,14 @@ public struct WordReader {
         "lightGray": .gray, "darkGray": .gray,
     ]
 
-    static func highlight(_ properties: XMLElement?) -> TextColor? {
+    static func highlight(_ properties: MarkupElement?) -> TextColor? {
         if let name = properties?.value("highlight") {
             return highlights[name]
         }
         return color(properties?.kid("shd")?.attr("fill")).flatMap { $0.rgb == 0xFFFFFF ? nil : $0 }
     }
 
-    mutating func table(_ element: XMLElement) -> TableBlock {
+    mutating func table(_ element: MarkupElement) -> TableBlock {
         var rows: [[TableCell]] = []
         for row in element.kids("tr") + element.kids("sdt").flatMap({ $0.descendants("tr") }) {
             var cells: [TableCell] = []
@@ -520,10 +520,10 @@ public struct WordReader {
             rows.append(cells)
         }
         let widths = element.kid("tblGrid")?.kids("gridCol").compactMap { $0.attr("w").flatMap(Double.init) }
-        return TableBlock(rows: rows, widths: widths)
+        return TableBlock(rows: rows, widths: widths).withPlainHeader
     }
 
-    mutating func cell(_ element: XMLElement) -> TableCell {
+    mutating func cell(_ element: MarkupElement) -> TableCell {
         var inner = WordReader(archive: archive)
         inner.targets = targets
         inner.styles = styles

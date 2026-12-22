@@ -166,4 +166,12 @@ public struct TableBlock: Hashable, Codable, Sendable {
     public mutating func setWidths(_ widths: [Double]) {
         self.widths = Self.normalized(widths, count: columnCount)
     }
+
+    public var withPlainHeader: TableBlock {
+        var table = self
+        for column in widths.indices {
+            table.rows[0][column].content.restyle(0..<Int.max) { $0.traits.remove(.bold) }
+        }
+        return table
+    }
 }

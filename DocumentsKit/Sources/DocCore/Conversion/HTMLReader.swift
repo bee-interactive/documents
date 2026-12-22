@@ -10,6 +10,7 @@ public struct HTMLReader {
         var level = -1
         var alignment = ParagraphAlignment.left
         var isPreformatted = false
+        var isChecked = false
     }
 
     var result = ImportedDocument()
@@ -18,34 +19,17 @@ public struct HTMLReader {
     var starts: [Int?] = []
 
     public static func read(_ html: String) -> ImportedDocument {
-        guard let document = try? XMLDocument(xmlString: prepared(html), options: [.documentTidyHTML, .nodePreserveWhitespace, .nodeLoadExternalEntitiesNever]), let root = document.rootElement() else {
-            return ImportedDocument()
-        }
-        var reader = HTMLReader()
-        reader.walk(root.kid("body") ?? root, Context())
-        reader.flush(Context())
-        return reader.result
-    }
-
-    static func prepared(_ html: String) -> String {
         var html = html
         if let start = html.range(of: "<!--StartFragment-->"), let end = html.range(of: "<!--EndFragment-->"), start.upperBound < end.lowerBound {
             html = String(html[start.upperBound..<end.lowerBound])
         }
-        for pattern in ["(?is)<!--.*?-->", "(?is)<!\\[.*?\\]>", "(?is)</?[ovwxm]:[^>]*>", "(?is)<(script|style)\\b.*?</\\1>"] {
-            html = html.replacingOccurrences(of: pattern, with: "", options: .regularExpression)
-        }
-        let checked = "(?i)<input\\b(?=[^>]*type=[\"']?checkbox)(?=[^>]*\\bchecked)[^>]*>"
-        let unchecked = "(?i)<input\\b(?=[^>]*type=[\"']?checkbox)[^>]*>"
-        html = html.replacingOccurrences(of: checked, with: "☑ ", options: .regularExpression)
-        html = html.replacingOccurrences(of: unchecked, with: "☐ ", options: .regularExpression)
-        guard html.range(of: "<html", options: .caseInsensitive) == nil else {
-            return html
-        }
-        return "<html><head><meta charset=\"utf-8\"/></head><body>\(html)</body></html>"
+        var reader = HTMLReader()
+        reader.walk(HTMLTree.read(html), Context())
+        reader.flush()
+        return reader.result
     }
 
-    static func css(_ element: XMLElement) -> [String: String] {
+    static func css(_ element: MarkupElement) -> [String: String] {
         guard let style = element.attr("style") else {
             return [:]
         }
@@ -59,7 +43,7 @@ public struct HTMLReader {
         return table
     }
 
-    static func styled(_ style: InlineStyle, by element: XMLElement, name: String, css: [String: String]) -> InlineStyle {
+    static func styled(_ style: InlineStyle, by element: MarkupElement, name: String, css: [String: String]) -> InlineStyle {
         var style = style
         switch name {
         case "b", "strong", "th": style.traits.insert(.bold)
@@ -95,7 +79,7 @@ public struct HTMLReader {
         return style
     }
 
-    static func alignment(_ element: XMLElement, css: [String: String], inherited: ParagraphAlignment) -> ParagraphAlignment {
+    static func alignment(_ element: MarkupElement, css: [String: String], inherited: ParagraphAlignment) -> ParagraphAlignment {
         switch css["text-align"] ?? element.attr("align")?.lowercased() {
         case "center": .center
         case "right", "end": .right
@@ -104,18 +88,17 @@ public struct HTMLReader {
         }
     }
 
-    mutating func walk(_ node: XMLNode, _ context: Context) {
-        for child in node.children ?? [] {
-            if let element = child as? XMLElement {
-                visit(element, context)
-            } else if child.kind == .text {
-                append(child.stringValue ?? "", context)
+    mutating func walk(_ node: MarkupElement, _ context: Context) {
+        for child in node.children {
+            switch child {
+            case let .element(element): visit(element, context)
+            case let .text(text): append(text, context)
             }
         }
     }
 
-    mutating func visit(_ element: XMLElement, _ context: Context) {
-        let name = (element.localName ?? "").lowercased()
+    mutating func visit(_ element: MarkupElement, _ context: Context) {
+        let name = element.name
         guard !Self.skipped.contains(name) else {
             return
         }
@@ -132,7 +115,7 @@ public struct HTMLReader {
                     return
                 }
                 if css["page-break-before"] == "always" {
-                    flush(context)
+                    flush()
                     result.contents.append(.pageBreak)
                     return
                 }
@@ -140,12 +123,16 @@ public struct HTMLReader {
                 pending = pending ?? block(context)
             case "img":
                 image(element, context)
+            case "input":
+                if element.attr("type")?.lowercased() == "checkbox" {
+                    append(element.attr("checked") == nil ? "☐ " : "☑ ", context)
+                }
             default:
                 walk(element, context)
             }
             return
         }
-        flush(context)
+        flush()
         context.alignment = Self.alignment(element, css: css, inherited: context.alignment)
         if css["page-break-before"] == "always" || css["break-before"] == "page" {
             result.contents.append(.pageBreak)
@@ -163,6 +150,11 @@ public struct HTMLReader {
             walk(element, context)
             starts.removeLast()
             return
+        case "li":
+            if element.attr("role") == "checkbox" {
+                context.kind = .checkbox
+                context.isChecked = element.attr("aria-checked") == "true"
+            }
         case "pre":
             context.isPreformatted = true
         case "hr":
@@ -181,10 +173,10 @@ public struct HTMLReader {
         if name == "p", line.isEmpty, result.contents.count == before {
             result.contents.append(.text(block(context)))
         }
-        flush(context)
+        flush()
     }
 
-    func wordParagraph(_ element: XMLElement, css: [String: String], context: inout Context) {
+    func wordParagraph(_ element: MarkupElement, css: [String: String], context: inout Context) {
         let name = element.attr("class") ?? ""
         if name.hasPrefix("MsoTitle") {
             context.kind = .title
@@ -195,14 +187,14 @@ public struct HTMLReader {
         } else if let list = css["mso-list"], list != "ignore", list != "none" {
             let level = list.components(separatedBy: " ").first { $0.hasPrefix("level") }.flatMap { Int($0.dropFirst(5)) } ?? 1
             context.level = min(max(level - 1, 0), TextKind.maximumLevel)
-            let marker = (element.stringValue ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            let marker = element.text.trimmingCharacters(in: .whitespacesAndNewlines)
             let isNumbered = marker.range(of: "^[0-9A-Za-z]{1,4}[.)]", options: .regularExpression) != nil
             context.kind = isNumbered ? .numbered : .bullet
         }
     }
 
     func block(_ context: Context) -> TextBlock {
-        TextBlock(context.kind, "", alignment: context.alignment, level: context.kind.isList ? max(context.level, 0) : 0)
+        TextBlock(context.kind, "", alignment: context.alignment, level: context.kind.isList ? max(context.level, 0) : 0, isChecked: context.kind == .checkbox && context.isChecked)
     }
 
     mutating func append(_ text: String, _ context: Context) {
@@ -223,7 +215,7 @@ public struct HTMLReader {
         line.append(StyledText(collapsed, style: context.style))
     }
 
-    mutating func flush(_ context: Context) {
+    mutating func flush() {
         defer {
             line = StyledText()
             pending = nil
@@ -262,7 +254,7 @@ public struct HTMLReader {
         return text.slice(text.text[range].utf16.count..<text.count)
     }
 
-    mutating func image(_ element: XMLElement, _ context: Context) {
+    mutating func image(_ element: MarkupElement, _ context: Context) {
         let name = element.attr("alt") ?? ""
         guard let source = element.attr("src"), let data = Markup.image(fromDataURL: source), let natural = ImageKind.size(of: data) else {
             if !name.isEmpty {
@@ -270,7 +262,7 @@ public struct HTMLReader {
             }
             return
         }
-        flush(context)
+        flush()
         let id = ImageID()
         let width = element.attr("width").flatMap(Double.init) ?? natural.width
         let height = element.attr("height").flatMap(Double.init) ?? width * natural.height / max(natural.width, 1)
@@ -278,9 +270,9 @@ public struct HTMLReader {
         result.contents.append(.image(ImageBlock(image: id, width: max(width, 1) * 0.75, height: max(height, 1) * 0.75, alignment: context.alignment, name: name)))
     }
 
-    static func rows(_ element: XMLElement) -> [XMLElement] {
-        element.kids.flatMap { kid -> [XMLElement] in
-            switch kid.localName?.lowercased() {
+    static func rows(_ element: MarkupElement) -> [MarkupElement] {
+        element.kids.flatMap { kid -> [MarkupElement] in
+            switch kid.name {
             case "tr": [kid]
             case "thead", "tbody", "tfoot": rows(kid)
             default: []
@@ -288,7 +280,7 @@ public struct HTMLReader {
         }
     }
 
-    mutating func table(_ element: XMLElement, _ context: Context) {
+    mutating func table(_ element: MarkupElement, _ context: Context) {
         var rows: [[TableCell]] = []
         var blocked: [Int: Int] = [:]
         for row in Self.rows(element) {
@@ -299,7 +291,7 @@ public struct HTMLReader {
                     cells.append(TableCell())
                 }
             }
-            for cell in row.kids where ["td", "th"].contains(cell.localName?.lowercased()) {
+            for cell in row.kids where HTMLTree.cells.contains(cell.name) {
                 skip()
                 let columns = min(max(cell.attr("colspan").flatMap(Int.init) ?? 1, 1), 60)
                 let height = min(max(cell.attr("rowspan").flatMap(Int.init) ?? 1, 1), 1_000)
@@ -307,7 +299,7 @@ public struct HTMLReader {
                     if height > 1 {
                         blocked[cells.count] = height - 1
                     }
-                    cells.append(column == 0 ? self.cell(cell, isHeader: rows.isEmpty, context) : TableCell())
+                    cells.append(column == 0 ? self.cell(cell, context) : TableCell())
                 }
             }
             skip()
@@ -320,22 +312,19 @@ public struct HTMLReader {
         }
         if rows.count == 1, first.count == 1 {
             walk(element, context)
-            flush(context)
+            flush()
             return
         }
-        result.contents.append(.table(TableBlock(rows: rows)))
+        result.contents.append(.table(TableBlock(rows: rows).withPlainHeader))
     }
 
-    mutating func cell(_ element: XMLElement, isHeader: Bool, _ context: Context) -> TableCell {
+    mutating func cell(_ element: MarkupElement, _ context: Context) -> TableCell {
         var inner = HTMLReader()
-        var style = Self.styled(context.style, by: element, name: isHeader ? "td" : element.localName?.lowercased() ?? "", css: Self.css(element))
-        if isHeader {
-            style.traits.remove(.bold)
-        }
+        let style = Self.styled(context.style, by: element, name: element.name, css: Self.css(element))
         let alignment = Self.alignment(element, css: Self.css(element), inherited: .left)
         let nested = Context(style: style, alignment: alignment)
         inner.walk(element, nested)
-        inner.flush(nested)
+        inner.flush()
         var lines: [StyledText] = []
         for content in inner.result.contents {
             if case let .text(block) = content {
@@ -344,10 +333,7 @@ public struct HTMLReader {
                 lines += table.rows.map { StyledText.joined($0.map(\.content), separator: " ") }
             }
         }
-        var text = StyledText.joined(lines.filter { !$0.isEmpty }, separator: StyledText.lineBreak)
-        if isHeader {
-            text.restyle(0..<text.count) { $0.traits.remove(.bold) }
-        }
+        let text = StyledText.joined(lines.filter { !$0.isEmpty }, separator: StyledText.lineBreak)
         return TableCell(text, alignment: inner.result.contents.first?.textBlock?.alignment ?? alignment)
     }
 }

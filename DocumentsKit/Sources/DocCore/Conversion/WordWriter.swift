@@ -52,9 +52,9 @@ public struct WordWriter {
         if numbersPages {
             zip.add("word/footer1.xml", Self.header + """
             <w:ftr \(Self.declarations(["w"]))><w:p><w:pPr><w:jc w:val="right"/></w:pPr>\
-            <w:r><w:rPr><w:sz w:val="18"/><w:color w:val="707073"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r>\
-            <w:r><w:rPr><w:sz w:val="18"/><w:color w:val="707073"/></w:rPr><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r>\
-            <w:r><w:rPr><w:sz w:val="18"/><w:color w:val="707073"/></w:rPr><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>
+            <w:r><w:rPr><w:color w:val="707073"/><w:sz w:val="18"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r>\
+            <w:r><w:rPr><w:color w:val="707073"/><w:sz w:val="18"/></w:rPr><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r>\
+            <w:r><w:rPr><w:color w:val="707073"/><w:sz w:val="18"/></w:rPr><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>
             """)
         }
         for entry in media.values.sorted(by: { $0.id < $1.id }) {
