@@ -93,6 +93,14 @@ public actor CloudSync {
     }
 
     public func refreshAccount() async {
+        let wasRunning = engine != nil
+        await updateAccount()
+        if !wasRunning {
+            await fetch()
+        }
+    }
+
+    func updateAccount() async {
         switch await account.current() {
         case .signedOut:
             stopEngine()

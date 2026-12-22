@@ -72,7 +72,7 @@ final class CloudSyncTests {
         await sync.documentsChanged([first.id], sending: false)
         #expect(engine.sends == 1)
         await sync.fetch()
-        #expect(engine.fetches == 1)
+        #expect(engine.fetches == 2)
     }
 
     @Test func anotherAccountWaitsForAChoiceThenMerges() async throws {
@@ -230,12 +230,30 @@ final class CloudSyncTests {
         #expect(engine.saves.last == mine.recordID)
         #expect(await sync.ledger.systemFields[key(local)] == CloudRecords.systemFields(of: server))
         let bare = CKError(.serverRecordChanged)
+        let fetches = engine.fetches
         await sync.sent(saved: [], failed: [(mine, bare)], deleted: [], failedDeletes: [:])
         #expect(host.absorbed.count == 1)
         #expect(await sync.ledger.pendingSaves[key(local)] != nil)
-        while engine.fetches == 0 {
+        while engine.fetches == fetches {
             await Task.yield()
         }
+    }
+
+    @Test func launchingFetchesWhatChangedElsewhere() async throws {
+        let sync = try make(ledger: SyncLedger(owner: "alice"))
+        await sync.fetch()
+        #expect(engine == nil)
+        await sync.start()
+        let engine = try #require(engine)
+        #expect(engine.fetches == 1)
+        await sync.refreshAccount()
+        #expect(engine.fetches == 1)
+        account.state = .signedOut
+        await sync.refreshAccount()
+        account.state = .available("alice")
+        await sync.refreshAccount()
+        #expect(log.engines.count == 2)
+        #expect(log.engines.map(\.fetches) == [1, 1])
     }
 
     @Test func aConflictWithoutContentFetchesOutsideTheCallback() async throws {
@@ -251,15 +269,16 @@ final class CloudSyncTests {
         let mine = try #require(await sync.record(for: recordID(local)))
         let bare = CKRecord(recordType: "Document", recordID: recordID(local))
         let saves = engine.saves.count
+        let fetches = engine.fetches
         await Callback.$isRunning.withValue(true) {
             await sync.sent(saved: [], failed: [(mine, CKError(.serverRecordChanged, userInfo: [CKRecordChangedErrorServerRecordKey: bare]))], deleted: [], failedDeletes: [:])
         }
         #expect(engine.saves.count == saves)
         #expect(await sync.ledger.pendingSaves[key(local)] != nil)
-        for _ in 0..<400 where engine.fetches == 0 {
+        for _ in 0..<400 where engine.fetches == fetches {
             try await Task.sleep(for: .milliseconds(5))
         }
-        #expect(engine.fetches == 1)
+        #expect(engine.fetches == fetches + 1)
         #expect(engine.misuses == 0)
         let server = try serverRecord(for: there.document, in: root.appending(path: "Server"))
         await Callback.$isRunning.withValue(true) {
@@ -281,7 +300,7 @@ final class CloudSyncTests {
             await sync.documentsChanged([first.id])
             await sync.documentsDeleted([second.id])
         }
-        #expect(engine.fetches == 2)
+        #expect(engine.fetches == 3)
         #expect(engine.sends == 3)
         #expect(engine.misuses == 0)
     }
@@ -369,25 +388,26 @@ final class CloudSyncTests {
         let sync = try make()
         await sync.start()
         let engine = try #require(engine)
+        #expect(host.syncs.count == 1)
         await sync.synchronize()
         #expect(engine.sends == 1)
-        #expect(engine.fetches == 1)
-        #expect(host.syncs.count == 1)
-        await sync.fetch()
         #expect(engine.fetches == 2)
         #expect(host.syncs.count == 2)
+        await sync.fetch()
+        #expect(engine.fetches == 3)
+        #expect(host.syncs.count == 3)
         engine.failure = CKError(.networkUnavailable)
         await sync.synchronize()
         await sync.fetch()
         #expect(engine.sends == 2)
-        #expect(engine.fetches == 3)
-        #expect(host.syncs.count == 2)
-        await sync.sent(saved: [], failed: [], deleted: [], failedDeletes: [:])
-        #expect(host.syncs.count == 2)
-        await sync.sent(saved: [], failed: [], deleted: [recordID(first)], failedDeletes: [:])
+        #expect(engine.fetches == 4)
         #expect(host.syncs.count == 3)
-        await sync.received([], deletions: [])
+        await sync.sent(saved: [], failed: [], deleted: [], failedDeletes: [:])
+        #expect(host.syncs.count == 3)
+        await sync.sent(saved: [], failed: [], deleted: [recordID(first)], failedDeletes: [:])
         #expect(host.syncs.count == 4)
+        await sync.received([], deletions: [])
+        #expect(host.syncs.count == 5)
     }
 
     @Test func zoneAndStateEvents() async throws {
