@@ -100,7 +100,7 @@ Everything is in `~/Library/Containers/swiss.interactive.documents/Data/Library/
 - Switching iCloud accounts: nothing is mixed or erased without an explicit choice ("Merge" or "Replace" in the sidebar).
 - Without the iCloud entitlement, the app works entirely locally.
 
-Deploying the schema to production: [docs/cloudkit.md](docs/cloudkit.md) (in French).
+Deploying the schema to production: [docs/cloudkit.md](docs/cloudkit.md).
 
 ## Icon
 
