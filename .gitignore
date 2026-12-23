@@ -6,3 +6,4 @@ xcuserdata/
 *.xcodeproj/
 build/
 *.xcresult
+Local.xcconfig

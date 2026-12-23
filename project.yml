@@ -5,6 +5,9 @@ options:
   createIntermediateGroups: true
   deploymentTarget:
     macOS: "26.0"
+configFiles:
+  Debug: Support/Signing.xcconfig
+  Release: Support/Signing.xcconfig
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -13,7 +16,6 @@ settings:
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: 1
     CODE_SIGN_STYLE: Automatic
-    DEVELOPMENT_TEAM: XXXXXXXXXX
     DEAD_CODE_STRIPPING: YES
     SWIFT_EMIT_LOC_STRINGS: YES
 packages:

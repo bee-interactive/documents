@@ -1,7 +1,8 @@
 #!/bin/sh
 set -e
 root="$(cd "$(dirname "$0")/.." && pwd)"
-profile="${DOCUMENTS_NOTARY_PROFILE:-documents-notary}"
+. "$root/Local.xcconfig"
+profile="${DOCUMENTS_NOTARY_PROFILE:?}"
 output="$root/build/release"
 archive="$output/Documents.xcarchive"
 app="$output/Documents.app"
