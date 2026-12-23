@@ -37,7 +37,7 @@ The iCloud container and the `swiss.interactive.documents` identifier belong to 
 | `Documents` | App: SwiftUI window, AppKit editor (TextKit 1), sidebar, toolbar |
 | `DocumentsTests`, `DocumentsKit/Tests` | Tests |
 
-The app's Swift module is called `DocumentsApp`. Choices made along the way are in `DECISIONS.md` (in French).
+The app's Swift module is called `DocumentsApp`. Choices made along the way are in `DECISIONS.md`.
 
 ## Tests
 
