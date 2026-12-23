@@ -75,7 +75,7 @@ struct FormatControls: View {
             }
             HStack(spacing: 2) {
                 if !hidden.contains(.lists) {
-                    PanelButton(id: "lists", symbol: "list.bullet", label: "Listes", isActive: controller?.activeKind?.isList == true) {
+                    PanelButton(id: "lists", symbol: "list.bullet", label: String(localized: "Listes"), isActive: controller?.activeKind?.isList == true) {
                         if let controller {
                             ListRows(controller: controller, popups: popups)
                         }
@@ -83,7 +83,7 @@ struct FormatControls: View {
                     .disabled(locked)
                 }
                 if !hidden.contains(.insertion) {
-                    PanelButton(id: "insertion", symbol: "plus", label: "Insérer") {
+                    PanelButton(id: "insertion", symbol: "plus", label: String(localized: "Insérer")) {
                         if let controller {
                             InsertionRows(controller: controller, popups: popups)
                         }
@@ -135,7 +135,7 @@ struct TitleField: View {
                     }
             } else {
                 Button(action: edit) {
-                    Text(controller.title.isEmpty ? "Sans titre" : controller.title)
+                    Text(controller.title.isEmpty ? String(localized: "Sans titre") : controller.title)
                         .foregroundStyle(Color(controller.title.isEmpty ? Palette.secondaryText : Palette.text))
                         .lineLimit(1)
                         .contentShape(Rectangle())

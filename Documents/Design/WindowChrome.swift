@@ -48,9 +48,9 @@ struct TrafficLights: View {
 
     var body: some View {
         HStack(spacing: 9) {
-            light(Palette.trafficClose, symbol: "xmark", label: "Fermer") { box.window?.performClose(nil) }
-            light(Palette.trafficMinimize, symbol: "minus", label: "Réduire", isEnabled: minimizes) { box.window?.miniaturize(nil) }
-            light(Palette.trafficZoom, symbol: "arrow.up.left.and.arrow.down.right", label: "Plein écran", isEnabled: zooms) { box.window?.toggleFullScreen(nil) }
+            light(Palette.trafficClose, symbol: "xmark", label: String(localized: "Fermer")) { box.window?.performClose(nil) }
+            light(Palette.trafficMinimize, symbol: "minus", label: String(localized: "window.minimize", defaultValue: "Réduire"), isEnabled: minimizes) { box.window?.miniaturize(nil) }
+            light(Palette.trafficZoom, symbol: "arrow.up.left.and.arrow.down.right", label: String(localized: "Plein écran"), isEnabled: zooms) { box.window?.toggleFullScreen(nil) }
         }
         .onHover { isHovering = $0 }
     }

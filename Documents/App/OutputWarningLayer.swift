@@ -12,12 +12,12 @@ struct OutputWarningLayer: View {
                         .foregroundStyle(Color(Palette.text))
                         .accessibilityAddTraits(.isHeader)
                     HStack(spacing: 8) {
-                        TextButton(title: "Annuler", role: .quiet, isLarge: true) { library.warning = nil }
+                        TextButton(title: String(localized: "Annuler"), role: .quiet, isLarge: true) { library.warning = nil }
                         Spacer(minLength: 0)
                         TextButton(title: warning.request.confirmation, role: .secondary, isLarge: true) {
                             library.output(warning.request, of: warning.controller, checking: false)
                         }
-                        TextButton(title: "Compléter", isLarge: true) { library.completeWarning() }
+                        TextButton(title: String(localized: "Compléter"), isLarge: true) { library.completeWarning() }
                     }
                 }
                 .padding(22)
@@ -28,7 +28,7 @@ struct OutputWarningLayer: View {
     }
 
     static func title(_ count: Int) -> String {
-        count == 1 ? "1 champ à compléter" : "\(count) champs à compléter"
+        count == 1 ? String(localized: "1 champ à compléter") : String(localized: "\(count) champs à compléter")
     }
 }
 

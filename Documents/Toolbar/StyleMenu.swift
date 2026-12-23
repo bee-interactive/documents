@@ -5,10 +5,10 @@ extension BlockContent {
     var label: String {
         switch self {
         case let .text(block): block.kind.label
-        case .table: "Tableau"
-        case .image: "Image"
-        case .divider: "Séparateur"
-        case .pageBreak: "Saut de page"
+        case .table: String(localized: "Tableau")
+        case .image: String(localized: "Image")
+        case .divider: String(localized: "Séparateur")
+        case .pageBreak: String(localized: "Saut de page")
         }
     }
 }
@@ -19,14 +19,14 @@ extension TextKind {
 
     var label: String {
         switch self {
-        case .title: "Titre"
-        case .subtitle: "Sous-titre"
-        case .heading: "Intertitre"
-        case .body: "Corps"
-        case .quote: "Citation"
-        case .bullet: "Puces"
-        case .numbered: "Numéros"
-        case .checkbox: "Cases à cocher"
+        case .title: String(localized: "Titre")
+        case .subtitle: String(localized: "Sous-titre")
+        case .heading: String(localized: "Intertitre")
+        case .body: String(localized: "Corps")
+        case .quote: String(localized: "Citation")
+        case .bullet: String(localized: "Puces")
+        case .numbered: String(localized: "Numéros")
+        case .checkbox: String(localized: "Cases à cocher")
         }
     }
 
@@ -103,11 +103,11 @@ struct ListRows: View {
         }
         if controller.activeKind?.isList == true {
             MenuSeparator()
-            MenuRow(title: "Augmenter le niveau", shortcut: "⇥") {
+            MenuRow(title: String(localized: "Augmenter le niveau"), shortcut: "⇥") {
                 popups.dismiss()
                 controller.changeLevel(by: 1)
             }
-            MenuRow(title: "Diminuer le niveau", shortcut: "⇧⇥") {
+            MenuRow(title: String(localized: "Diminuer le niveau"), shortcut: "⇧⇥") {
                 popups.dismiss()
                 controller.changeLevel(by: -1)
             }
@@ -120,11 +120,11 @@ struct InsertionRows: View {
     let popups: PopupCenter
 
     var body: some View {
-        row("Tableau") { controller.insertTable() }
-        row("Image…") { ImageImport.run(controller) }
-        row("Lien…", shortcut: "⌘K") { controller.linkRequest += 1 }
-        row("Séparateur") { controller.insertDivider() }
-        row("Saut de page") { controller.insertPageBreak() }
+        row(String(localized: "Tableau")) { controller.insertTable() }
+        row(String(localized: "Image…")) { ImageImport.run(controller) }
+        row(String(localized: "Lien…"), shortcut: "⌘K") { controller.linkRequest += 1 }
+        row(String(localized: "Séparateur")) { controller.insertDivider() }
+        row(String(localized: "Saut de page")) { controller.insertPageBreak() }
     }
 
     func row(_ title: String, shortcut: String? = nil, action: @escaping () -> Void) -> some View {
@@ -152,9 +152,9 @@ struct AlignmentRows: View {
 extension ParagraphAlignment {
     var label: String {
         switch self {
-        case .left: "Aligner à gauche"
-        case .center: "Centrer"
-        case .right: "Aligner à droite"
+        case .left: String(localized: "Aligner à gauche")
+        case .center: String(localized: "Centrer")
+        case .right: String(localized: "Aligner à droite")
         }
     }
 }

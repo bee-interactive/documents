@@ -70,11 +70,16 @@ public struct Letter: Sendable {
         return blocks.map(BlockContent.text)
     }
 
-    public static func date(_ date: Date, calendar: Calendar = .current) -> String {
+    public static func date(_ date: Date, calendar: Calendar = .current, language: DocumentLanguage = .current) -> String {
         let months = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+        let englishMonths = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
         let parts = calendar.dateComponents([.day, .month, .year], from: date)
+        let month = (parts.month ?? 1) - 1
+        guard language == .french else {
+            return "\(parts.day ?? 1) \(englishMonths[month]) \(parts.year ?? 0)"
+        }
         let day = parts.day == 1 ? "1er" : "\(parts.day ?? 1)"
-        return "le \(day) \(months[(parts.month ?? 1) - 1]) \(parts.year ?? 0)"
+        return "le \(day) \(months[month]) \(parts.year ?? 0)"
     }
 }
 
@@ -84,60 +89,56 @@ public enum LetterTemplate: String, CaseIterable, Sendable {
     case termination
 
     public var title: String {
-        switch self {
-        case .simple: "Lettre simple"
-        case .professional: "Lettre professionnelle"
-        case .termination: "Résiliation"
-        }
+        title(in: .current)
     }
 
-    public func letter(sender: Sender, date: Date = Date(), calendar: Calendar = .current) -> Letter {
+    public func title(in language: DocumentLanguage) -> String {
+        LetterWording.words(in: language).titles[self] ?? rawValue
+    }
+
+    public func letter(sender: Sender, date: Date = Date(), calendar: Calendar = .current, language: DocumentLanguage = .current) -> Letter {
+        let words = LetterWording.words(in: language)
+        let lines = sender.lines(in: language)
+        let recipient = words.recipient.map { StyledText.placeholder($0) }
         let place = sender.place
-        let placeAndDate = (place.isEmpty ? .placeholder("Lieu") : StyledText(place)) + StyledText(", " + Letter.date(date, calendar: calendar))
-        let signature = sender.lines[0]
+        let placeAndDate = (place.isEmpty ? .placeholder(words.place) : StyledText(place)) + StyledText(", " + Letter.date(date, calendar: calendar, language: language))
+        let signature = lines[0]
         switch self {
         case .simple:
             return Letter(
                 placeAndDate: placeAndDate,
-                salutation: "Chère Madame, cher Monsieur,",
-                body: [.placeholder("Votre message")],
-                closing: "Avec mes meilleures salutations",
+                salutation: StyledText(words.greeting),
+                body: [.placeholder(words.message)],
+                closing: StyledText(words.regards),
                 signature: signature
             )
         case .professional:
             return Letter(
-                sender: sender.lines,
-                recipient: Self.recipient,
+                sender: lines,
+                recipient: recipient,
                 placeAndDate: placeAndDate,
-                subject: .placeholder("Objet de la lettre"),
-                salutation: "Madame, Monsieur,",
-                body: [.placeholder("Votre message")],
-                closing: "Je vous prie d’agréer, Madame, Monsieur, mes salutations distinguées.",
+                subject: .placeholder(words.subject),
+                salutation: StyledText(words.salutation),
+                body: [.placeholder(words.message)],
+                closing: StyledText(words.closing),
                 signature: signature
             )
         case .termination:
             return Letter(
-                sender: sender.lines,
-                recipient: [StyledText("Recommandé", style: InlineStyle(.bold))] + Self.recipient,
+                sender: lines,
+                recipient: [StyledText(words.registered, style: InlineStyle(.bold))] + recipient,
                 placeAndDate: placeAndDate,
-                subject: "Résiliation du contrat " + .placeholder("Nom du contrat"),
-                reference: "Numéro de client ou de contrat : " + .placeholder("Numéro"),
-                salutation: "Madame, Monsieur,",
+                subject: StyledText(words.termination) + .placeholder(words.contract),
+                reference: StyledText(words.reference) + .placeholder(words.number),
+                salutation: StyledText(words.salutation),
                 body: [
-                    "Par la présente, je résilie le contrat mentionné ci-dessus avec effet au " + .placeholder("Date de résiliation") + ".",
-                    "Si cette date ne peut pas être retenue, je vous prie de considérer cette résiliation comme valable pour la prochaine échéance possible.",
-                    "Je vous remercie de me confirmer par écrit la réception de cette lettre ainsi que la date de fin du contrat.",
+                    StyledText(words.notice) + .placeholder(words.terminationDate) + ".",
+                    StyledText(words.alternative),
+                    StyledText(words.confirmation),
                 ],
-                closing: "Je vous prie d’agréer, Madame, Monsieur, mes salutations distinguées.",
+                closing: StyledText(words.closing),
                 signature: signature
             )
         }
     }
-
-    static let recipient: [StyledText] = [
-        .placeholder("Entreprise"),
-        .placeholder("Nom du destinataire"),
-        .placeholder("Rue et numéro"),
-        .placeholder("NPA et localité"),
-    ]
 }

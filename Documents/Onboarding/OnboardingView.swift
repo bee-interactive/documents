@@ -125,15 +125,15 @@ struct OnboardingCard: View {
                 .padding(.leading, 4)
             Spacer(minLength: 0)
             if tour.step.previous == nil {
-                TextButton(title: "Passer", role: .quiet, isLarge: true) {
+                TextButton(title: String(localized: "Passer"), role: .quiet, isLarge: true) {
                     tour.finish()
                 }
             } else {
-                TextButton(title: "Retour", role: .quiet, isLarge: true) {
+                TextButton(title: String(localized: "Retour"), role: .quiet, isLarge: true) {
                     tour.back()
                 }
             }
-            TextButton(title: tour.step.next == nil ? "Commencer" : "Continuer", isLarge: true) {
+            TextButton(title: tour.step.next == nil ? String(localized: "Commencer") : String(localized: "Continuer"), isLarge: true) {
                 tour.advance()
             }
         }

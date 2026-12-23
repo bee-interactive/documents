@@ -69,8 +69,8 @@ struct HistoryCard: View {
                 }
                 HStack(spacing: 8) {
                     Spacer(minLength: 0)
-                    TextButton(title: "Fermer", role: .quiet, isLarge: true, action: close)
-                    TextButton(title: "Restaurer", isLarge: true, action: restore)
+                    TextButton(title: String(localized: "Fermer"), role: .quiet, isLarge: true, action: close)
+                    TextButton(title: String(localized: "Restaurer"), isLarge: true, action: restore)
                         .disabled(preview == nil || controller.isTrashed)
                 }
                 .padding(.horizontal, 14)
@@ -150,9 +150,9 @@ extension HistoryVersion.Reason {
     var label: String? {
         switch self {
         case .writing: nil
-        case .conflict: "Autre version"
-        case .restoration: "Avant restauration"
-        case .assistant: "Avant assistant"
+        case .conflict: String(localized: "Autre version")
+        case .restoration: String(localized: "Avant restauration")
+        case .assistant: String(localized: "Avant assistant")
         }
     }
 }

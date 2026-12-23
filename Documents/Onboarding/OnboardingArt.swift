@@ -110,7 +110,7 @@ struct ArtText: View {
 }
 
 struct WelcomeArt: View {
-    static let line = "Trois jours pour se perdre dans les ruelles."
+    static let line = String(localized: "Trois jours pour se perdre dans les ruelles.")
 
     var body: some View {
         ArtMotion(duration: 4) { time in
@@ -120,13 +120,13 @@ struct WelcomeArt: View {
                     ZStack(alignment: .top) {
                         Color(Palette.deskBackground)
                         ArtPage(width: 268, height: 240) {
-                            ArtText(text: "Lisbonne en avril", size: 16, weight: .bold)
+                            ArtText(text: String(localized: "Lisbonne en avril"), size: 16, weight: .bold)
                                 .padding(.bottom, 7)
                             ArtText(text: ArtScript.typed(Self.line, at: time, from: 0.6), size: 9.5, caret: ArtScript.showsCaret(at: time))
                                 .padding(.bottom, 9)
-                            ArtText(text: "À voir", size: 11, weight: .medium)
+                            ArtText(text: String(localized: "À voir"), size: 11, weight: .medium)
                                 .padding(.bottom, 4)
-                            ForEach(["Le tram 28", "Le musée de l’Azulejo", "La tour de Belém"], id: \.self) { item in
+                            ForEach([String(localized: "Le tram 28"), String(localized: "Le musée de l’Azulejo"), String(localized: "La tour de Belém")], id: \.self) { item in
                                 HStack(spacing: 6) {
                                     RoundedRectangle(cornerRadius: 2)
                                         .strokeBorder(Color(Palette.marker), lineWidth: 0.9)
@@ -157,9 +157,9 @@ struct WelcomeArt: View {
                 .fill(Color(Palette.searchField))
                 .frame(height: 18)
                 .padding(.bottom, 4)
-            document("Lisbonne en avril", "Trois jours pour", isSelected: true)
-            document("Résiliation", "Madame, Monsieur", isSelected: false)
-            document("Recette", "Tarte aux pruneaux", isSelected: false)
+            document(String(localized: "Lisbonne en avril"), String(localized: "Trois jours pour"), isSelected: true)
+            document(String(localized: "Résiliation"), String(localized: "Madame, Monsieur"), isSelected: false)
+            document(String(localized: "Recette"), String(localized: "Tarte aux pruneaux"), isSelected: false)
             Spacer(minLength: 0)
         }
         .padding(10)
@@ -192,12 +192,12 @@ struct WelcomeArt: View {
 }
 
 struct TypingArt: View {
-    static let lines = ["Le premier matin, la ville sent le café", "et le linge propre. Un tram passe,", "presque vide, et grimpe vers le château."]
+    static let lines = [String(localized: "Le premier matin, la ville sent le café"), String(localized: "et le linge propre. Un tram passe,"), String(localized: "presque vide, et grimpe vers le château.")]
 
     var body: some View {
         ArtMotion(duration: 7.5) { time in
             ArtPage(width: 360, height: 280) {
-                ArtText(text: "Carnet de voyage", size: 21, weight: .bold)
+                ArtText(text: String(localized: "Carnet de voyage"), size: 21, weight: .bold)
                     .padding(.bottom, 12)
                 ForEach(Self.lines.indices, id: \.self) { index in
                     let start = 0.5 + Self.lines[..<index].reduce(0) { $0 + ArtScript.duration($1) }
@@ -213,7 +213,7 @@ struct TypingArt: View {
 }
 
 struct LetterArt: View {
-    static let fields = [("Nom du destinataire", "Garage du Lac SA"), ("Rue et numéro", "Quai Perdonnet 12"), ("NPA et localité", "1800 Vevey")]
+    static let fields = [(String(localized: "Nom du destinataire"), "Garage du Lac SA"), (String(localized: "Rue et numéro"), "Quai Perdonnet 12"), (String(localized: "NPA et localité"), "1800 Vevey")]
 
     var body: some View {
         ArtMotion(duration: 6.5) { time in
@@ -234,11 +234,11 @@ struct LetterArt: View {
                     .padding(.top, 30)
                 }
                 .padding(.bottom, 16)
-                ArtText(text: "Résiliation de mon contrat", size: 12, weight: .bold)
+                ArtText(text: String(localized: "Résiliation de mon contrat"), size: 12, weight: .bold)
                     .padding(.bottom, 8)
-                ArtText(text: "Madame, Monsieur,")
+                ArtText(text: String(localized: "Madame, Monsieur,"))
                     .padding(.bottom, 6)
-                ArtText(text: "Je résilie mon contrat pour la prochaine échéance.")
+                ArtText(text: String(localized: "Je résilie mon contrat pour la prochaine échéance."))
             }
             .offset(y: 30)
         }
@@ -259,7 +259,7 @@ struct LetterArt: View {
 }
 
 struct EverywhereArt: View {
-    static let line = "Retour dimanche soir."
+    static let line = String(localized: "Retour dimanche soir.")
 
     var body: some View {
         ArtMotion(duration: 6) { time in
@@ -298,9 +298,9 @@ struct EverywhereArt: View {
                 .foregroundStyle(Color(Palette.secondaryText))
                 .frame(height: 30, alignment: .bottom)
             ArtPage(width: 158, height: 112) {
-                ArtText(text: "Lisbonne", size: 13, weight: .bold)
+                ArtText(text: String(localized: "Lisbonne"), size: 13, weight: .bold)
                     .padding(.bottom, 5)
-                ArtText(text: "Départ jeudi à 7 h 40.", size: 9.5)
+                ArtText(text: String(localized: "Départ jeudi à 7 h 40."), size: 9.5)
                     .padding(.bottom, 2)
                 ArtText(text: text, size: 9.5, caret: caret)
             }

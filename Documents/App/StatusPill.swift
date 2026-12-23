@@ -1,3 +1,4 @@
+import DocCore
 import SwiftUI
 
 struct StatusPill: View {
@@ -19,13 +20,16 @@ struct StatusPill: View {
     }
 
     static func text(page: Int, of pages: Int, words: Int) -> String {
-        "Page \(page) sur \(pages) · \(words < 2 ? "\(words) mot" : "\(grouped(words)) mots")"
+        let count = words < 2 ? String(localized: "\(words) mot") : String(localized: "\(grouped(words)) mots")
+        return String(localized: "Page \(page) sur \(pages) · \(count)")
     }
 
-    static func grouped(_ number: Int) -> String {
+    static func grouped(_ number: Int, language: DocumentLanguage = .current) -> String {
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
-        formatter.groupingSeparator = "’"
+        if language == .french {
+            formatter.groupingSeparator = "’"
+        }
         return formatter.string(from: NSNumber(value: number)) ?? "\(number)"
     }
 }

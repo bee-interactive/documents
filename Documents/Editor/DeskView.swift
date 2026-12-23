@@ -94,7 +94,7 @@ final class PageView: NSView {
         if number.number != index + 1 {
             number.number = index + 1
         }
-        setAccessibilityLabel("Page \(index + 1) sur \(count)")
+        setAccessibilityLabel(String(localized: "Page \(index + 1) sur \(count)"))
     }
 }
 

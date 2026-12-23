@@ -66,8 +66,8 @@ nonisolated enum Swatches {
     static let highlights = TextColor.highlights
     static let texts = TextColor.inks
 
-    static let highlightNames = ["Gris", "Vert", "Jaune", "Bleu", "Rose", "Violet", "Orange"]
-    static let textNames = ["Gris", "Rouge", "Orange", "Vert", "Bleu", "Violet", "Rose"]
+    static let highlightNames = [String(localized: "Gris"), String(localized: "Vert"), String(localized: "Jaune"), String(localized: "Bleu"), String(localized: "Rose"), String(localized: "Violet"), String(localized: "Orange")]
+    static let textNames = [String(localized: "Gris"), String(localized: "Rouge"), String(localized: "Orange"), String(localized: "Vert"), String(localized: "Bleu"), String(localized: "Violet"), String(localized: "Rose")]
 
     static let darkHighlights: [UInt32: UInt32] = [
         0xF1F1F3: 0x3A3A3D,
@@ -109,7 +109,7 @@ nonisolated enum Swatches {
     }
 
     static func name(of color: TextColor, among colors: [TextColor], names: [String]) -> String {
-        colors.firstIndex(of: color).map { names[$0] } ?? "Personnalisée"
+        colors.firstIndex(of: color).map { names[$0] } ?? String(localized: "Personnalisée")
     }
 
     static func darkened(_ rgb: UInt32) -> UInt32 {

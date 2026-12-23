@@ -4,14 +4,16 @@ import SwiftUI
 
 enum SpellChecking {
     static let preparedKey = "spellingPrepared"
+    static let languageKey = "spellingLanguage"
 
-    static func prepare(defaults: UserDefaults = .standard, checker: NSSpellChecker = .shared) {
-        guard !defaults.bool(forKey: preparedKey) else {
+    static func prepare(defaults: UserDefaults = .standard, checker: NSSpellChecker = .shared, language: DocumentLanguage = .current) {
+        let prepared = defaults.string(forKey: languageKey) ?? (defaults.bool(forKey: preparedKey) ? DocumentLanguage.french.rawValue : nil)
+        guard prepared != language.rawValue else {
             return
         }
         checker.automaticallyIdentifiesLanguages = false
-        checker.setLanguage("fr")
-        defaults.set(true, forKey: preparedKey)
+        checker.setLanguage(language.rawValue)
+        defaults.set(language.rawValue, forKey: languageKey)
     }
 }
 
@@ -96,7 +98,7 @@ struct EditCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .undoRedo) {
-            Button("Annuler") { EditRouter.undo(library.selected) }
+            Button(String(localized: "menu.undo", defaultValue: "Annuler")) { EditRouter.undo(library.selected) }
                 .keyboardShortcut("z")
             Button("Rétablir") { EditRouter.redo(library.selected) }
                 .keyboardShortcut("z", modifiers: [.command, .shift])
@@ -134,9 +136,9 @@ struct ViewCommands: Commands {
             }
             .keyboardShortcut("s", modifiers: [.command, .control])
             Divider()
-            Button("Agrandir") { library.selected?.editor?.zoom(.larger) }
+            Button(String(localized: "zoom.in", defaultValue: "Agrandir")) { library.selected?.editor?.zoom(.larger) }
                 .keyboardShortcut("+")
-            Button("Réduire") { library.selected?.editor?.zoom(.smaller) }
+            Button(String(localized: "zoom.out", defaultValue: "Réduire")) { library.selected?.editor?.zoom(.smaller) }
                 .keyboardShortcut("-")
             Button("Taille réelle") { library.selected?.editor?.zoom(.reset) }
                 .keyboardShortcut("0")

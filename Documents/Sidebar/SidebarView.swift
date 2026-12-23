@@ -108,7 +108,7 @@ struct SidebarRow: View {
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(controller.title.isEmpty ? "Sans titre" : controller.title)
+                Text(controller.title.isEmpty ? String(localized: "Sans titre") : controller.title)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Color(Palette.text))
                 HStack(spacing: 6) {

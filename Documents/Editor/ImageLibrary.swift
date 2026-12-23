@@ -123,7 +123,7 @@ final class ImageLibrary {
                 block.image = known
             } else if let data = imported.images[block.image] {
                 guard let normalized = Self.normalized(data) else {
-                    return .text(TextBlock(.body, StyledText(block.name.isEmpty ? "Image illisible" : block.name)))
+                    return .text(TextBlock(.body, StyledText(block.name.isEmpty ? String(localized: "Image illisible") : block.name)))
                 }
                 let id = add(normalized.data)
                 adopted[block.image] = id

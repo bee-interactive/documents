@@ -6,7 +6,7 @@ extension PageFormat {
         switch self {
         case .a4: "A4"
         case .a5: "A5"
-        case .letter: "Lettre US"
+        case .letter: String(localized: "Lettre US")
         }
     }
 }
@@ -59,16 +59,16 @@ struct MoreMenu: View {
             case .root where controller.isTrashed: trashed
             case .root: root
             case .alignment:
-                back("Alignement")
+                back(String(localized: "Alignement"))
                 AlignmentRows(controller: controller, popups: popups)
             case .lists:
-                back("Listes")
+                back(String(localized: "Listes"))
                 ListRows(controller: controller, popups: popups)
             case .insertion:
-                back("Insertion")
+                back(String(localized: "Insertion"))
                 InsertionRows(controller: controller, popups: popups)
             case .format:
-                back("Format de page")
+                back(String(localized: "Format de page"))
                 ForEach(PageFormat.allCases, id: \.self) { format in
                     MenuRow(title: format.label, isChecked: controller.format == format) {
                         popups.dismiss()
@@ -76,7 +76,7 @@ struct MoreMenu: View {
                     }
                 }
             case .font:
-                back("Police")
+                back(String(localized: "Police"))
                 ForEach(DocumentFont.allCases, id: \.self) { font in
                     MenuRow(title: font.rawValue, isChecked: controller.font == font) {
                         popups.dismiss()
@@ -84,7 +84,7 @@ struct MoreMenu: View {
                     }
                 }
             case .export:
-                back("Exporter")
+                back(String(localized: "Exporter"))
                 ForEach([OutputRequest.word, .pdf, .markdown], id: \.self) { request in
                     row(request.format + "…") { library.output(request, of: controller) }
                 }
@@ -93,9 +93,9 @@ struct MoreMenu: View {
     }
 
     @ViewBuilder var trashed: some View {
-        row("Restaurer") { library.restore(controller) }
+        row(String(localized: "Restaurer")) { library.restore(controller) }
         MenuSeparator()
-        ConfirmingRow(title: "Supprimer définitivement", confirmation: "Confirmer la suppression") {
+        ConfirmingRow(title: String(localized: "Supprimer définitivement"), confirmation: String(localized: "Confirmer la suppression")) {
             popups.dismiss()
             library.destroy(controller)
         }
@@ -105,26 +105,26 @@ struct MoreMenu: View {
         if !collapsed.isEmpty {
             ForEach(collapsed, id: \.self) { group in
                 switch group {
-                case .alignment: MenuDisclosure(title: "Alignement") { page = .alignment }
-                case .lists: MenuDisclosure(title: "Listes") { page = .lists }
-                case .insertion: MenuDisclosure(title: "Insertion") { page = .insertion }
+                case .alignment: MenuDisclosure(title: String(localized: "Alignement")) { page = .alignment }
+                case .lists: MenuDisclosure(title: String(localized: "Listes")) { page = .lists }
+                case .insertion: MenuDisclosure(title: String(localized: "Insertion")) { page = .insertion }
                 case .style, .character: EmptyView()
                 }
             }
             MenuSeparator()
         }
-        MenuDisclosure(title: "Format de page", value: controller.format.label) { page = .format }
-        MenuDisclosure(title: "Police", value: controller.font.rawValue) { page = .font }
-        row("Historique…") {
+        MenuDisclosure(title: String(localized: "Format de page"), value: controller.format.label) { page = .format }
+        MenuDisclosure(title: String(localized: "Police"), value: controller.font.rawValue) { page = .font }
+        row(String(localized: "Historique…")) {
             library.select(controller)
             library.history = controller
         }
         MenuSeparator()
         row(OutputRequest.print.title, shortcut: "⌘P") { library.output(.print, of: controller) }
-        MenuDisclosure(title: "Exporter") { page = .export }
-        row("Dupliquer") { library.duplicate(controller) }
+        MenuDisclosure(title: String(localized: "Exporter")) { page = .export }
+        row(String(localized: "Dupliquer")) { library.duplicate(controller) }
         MenuSeparator()
-        MenuRow(title: "Supprimer", isDestructive: true, showsCheck: false) {
+        MenuRow(title: String(localized: "Supprimer"), isDestructive: true, showsCheck: false) {
             popups.dismiss()
             library.delete(controller)
         }

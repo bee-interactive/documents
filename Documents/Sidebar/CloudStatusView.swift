@@ -24,10 +24,10 @@ struct CloudStatusView: View {
 
     var label: (symbol: String, text: String)? {
         switch library.cloudStatus {
-        case .signedOut: ("icloud.slash", "iCloud déconnecté")
-        case .unavailable: ("exclamationmark.icloud", "iCloud indisponible")
-        case .full: ("exclamationmark.icloud", "iCloud plein")
-        case .available where library.isOffline: ("icloud.slash", "Hors ligne")
+        case .signedOut: ("icloud.slash", String(localized: "iCloud déconnecté"))
+        case .unavailable: ("exclamationmark.icloud", String(localized: "iCloud indisponible"))
+        case .full: ("exclamationmark.icloud", String(localized: "iCloud plein"))
+        case .available where library.isOffline: ("icloud.slash", String(localized: "Hors ligne"))
         default: nil
         }
     }
@@ -47,10 +47,10 @@ struct AccountChoiceBlock: View {
                 .foregroundStyle(Color(Palette.secondaryText))
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 6) {
-                TextButton(title: "Fusionner") {
+                TextButton(title: String(localized: "Fusionner")) {
                     library.resolveAccountChange(.merge)
                 }
-                TextButton(title: confirmsReplace ? "Confirmer" : "Remplacer", role: .destructive) {
+                TextButton(title: confirmsReplace ? String(localized: "Confirmer") : String(localized: "Remplacer"), role: .destructive) {
                     if confirmsReplace {
                         library.resolveAccountChange(.replace)
                     } else {

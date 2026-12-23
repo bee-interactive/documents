@@ -6,10 +6,10 @@ enum OutputRequest: Hashable, CaseIterable {
 
     var title: String {
         switch self {
-        case .print: "Imprimer…"
-        case .word: "Exporter en Word…"
-        case .pdf: "Exporter en PDF…"
-        case .markdown: "Exporter en Markdown…"
+        case .print: String(localized: "Imprimer…")
+        case .word: String(localized: "Exporter en Word…")
+        case .pdf: String(localized: "Exporter en PDF…")
+        case .markdown: String(localized: "Exporter en Markdown…")
         }
     }
 
@@ -22,6 +22,6 @@ enum OutputRequest: Hashable, CaseIterable {
     }
 
     var confirmation: String {
-        self == .print ? "Imprimer ainsi" : "Exporter ainsi"
+        self == .print ? String(localized: "Imprimer ainsi") : String(localized: "Exporter ainsi")
     }
 }

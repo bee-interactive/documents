@@ -43,37 +43,37 @@ struct SettingsView: View {
 
     var sections: some View {
         VStack(alignment: .leading, spacing: 22) {
-            SettingsSection(title: "Apparence") {
-                SettingsRow(title: "Thème") {
-                    SegmentedChoice(label: "Thème", options: AppearanceChoice.allCases, selection: $preferences.appearance, title: \.title)
+            SettingsSection(title: String(localized: "Apparence")) {
+                SettingsRow(title: String(localized: "Thème")) {
+                    SegmentedChoice(label: String(localized: "Thème"), options: AppearanceChoice.allCases, selection: $preferences.appearance, title: \.title)
                 }
             }
-            SettingsSection(title: "Saisie") {
-                SettingsRow(title: "Guillemets et apostrophes typographiques") {
-                    SwitchControl(label: "Guillemets et apostrophes typographiques", isOn: $preferences.usesTypography)
+            SettingsSection(title: String(localized: "Saisie")) {
+                SettingsRow(title: String(localized: "Guillemets et apostrophes typographiques")) {
+                    SwitchControl(label: String(localized: "Guillemets et apostrophes typographiques"), isOn: $preferences.usesTypography)
                 }
             }
-            SettingsSection(title: "Expéditeur") {
-                SettingsField(title: "Nom", text: $preferences.sender.name)
+            SettingsSection(title: String(localized: "Expéditeur")) {
+                SettingsField(title: String(localized: "Nom"), text: $preferences.sender.name)
                 SettingsSeparator()
-                SettingsField(title: "Adresse", text: $preferences.sender.address)
+                SettingsField(title: String(localized: "Adresse"), text: $preferences.sender.address)
                 SettingsSeparator()
-                SettingsField(title: "NPA et localité", text: $preferences.sender.city)
+                SettingsField(title: String(localized: "NPA et localité"), text: $preferences.sender.city)
                 SettingsSeparator()
-                SettingsField(title: "E-mail", text: $preferences.sender.email)
+                SettingsField(title: String(localized: "E-mail"), text: $preferences.sender.email)
                 SettingsSeparator()
-                SettingsField(title: "Téléphone", text: $preferences.sender.phone)
+                SettingsField(title: String(localized: "Téléphone"), text: $preferences.sender.phone)
             }
             SettingsSection(title: "iCloud") {
-                SettingsRow(title: "État") {
+                SettingsRow(title: String(localized: "État")) {
                     status
                 }
                 SettingsSeparator()
-                SettingsRow(title: "Dernière synchronisation") {
+                SettingsRow(title: String(localized: "Dernière synchronisation")) {
                     TimelineView(.periodic(from: .now, by: 30)) { context in
                         SettingsValue(text: Self.describe(library.lastSync, now: context.date))
                     }
-                    TextButton(title: library.isSyncing ? "Synchronisation…" : "Synchroniser", role: .secondary) {
+                    TextButton(title: library.isSyncing ? String(localized: "Synchronisation…") : String(localized: "Synchroniser"), role: .secondary) {
                         Task {
                             await library.syncNow()
                         }
@@ -82,13 +82,13 @@ struct SettingsView: View {
                 }
             }
             AgentSettings(preferences: preferences, claude: claude)
-            SettingsSection(title: "Corbeille") {
-                SettingsRow(title: "Suppression définitive") {
-                    SegmentedChoice(label: "Suppression définitive", options: TrashRetention.allCases, selection: $preferences.retention, title: \.title)
+            SettingsSection(title: String(localized: "Corbeille")) {
+                SettingsRow(title: String(localized: "Suppression définitive")) {
+                    SegmentedChoice(label: String(localized: "Suppression définitive"), options: TrashRetention.allCases, selection: $preferences.retention, title: \.title)
                 }
                 SettingsSeparator()
                 SettingsRow(title: Self.count(library.trashed.count)) {
-                    TextButton(title: confirmsEmptying ? "Confirmer" : "Vider la corbeille", role: .destructive) {
+                    TextButton(title: confirmsEmptying ? String(localized: "Confirmer") : String(localized: "Vider la corbeille"), role: .destructive) {
                         emptyTrash()
                     }
                     .disabled(library.trashed.isEmpty)
@@ -116,21 +116,21 @@ struct SettingsView: View {
             .frame(maxWidth: .infinity)
             .padding(.top, 8)
             SettingsSection {
-                SettingsRow(title: "Version") {
+                SettingsRow(title: String(localized: "Version")) {
                     SettingsValue(text: Self.version(Bundle.main.infoDictionary))
                         .textSelection(.enabled)
                 }
                 SettingsSeparator()
-                SettingsRow(title: "Présentation") {
-                    LinkButton(title: "Revoir") {
+                SettingsRow(title: String(localized: "Présentation")) {
+                    LinkButton(title: String(localized: "Revoir")) {
                         preferences.replayOnboarding()
                         window.window?.performClose(nil)
                     }
                 }
             }
-            SettingsSection(title: "Crédits") {
+            SettingsSection(title: String(localized: "Crédits")) {
                 SettingsRow(title: "Yves Engetschwiler, Bee Interactive") {
-                    LinkButton(title: "Site") {
+                    LinkButton(title: String(localized: "Site")) {
                         open(Self.site)
                     }
                 }
@@ -167,24 +167,24 @@ struct SettingsView: View {
 
     static func statusText(_ status: CloudStatus, offline: Bool) -> String {
         switch status {
-        case .available: offline ? "Hors ligne" : "Connecté"
-        case .inactive: "Inactif"
-        case .signedOut: "Déconnecté"
-        case .unavailable: "Indisponible"
-        case .full: "Espace plein"
-        case .accountChanged: "Autre compte"
+        case .available: offline ? String(localized: "Hors ligne") : String(localized: "Connecté")
+        case .inactive: String(localized: "Inactif")
+        case .signedOut: String(localized: "Déconnecté")
+        case .unavailable: String(localized: "Indisponible")
+        case .full: String(localized: "Espace plein")
+        case .accountChanged: String(localized: "Autre compte")
         }
     }
 
     static func describe(_ date: Date?, now: Date) -> String {
         guard let date else {
-            return "Jamais"
+            return String(localized: "Jamais")
         }
         guard now.timeIntervalSince(date) >= 60 else {
-            return "À l’instant"
+            return String(localized: "À l’instant")
         }
         let formatter = RelativeDateTimeFormatter()
-        formatter.locale = Locale(identifier: "fr_CH")
+        formatter.locale = DocumentLanguage.current == .french ? Locale(identifier: "fr_CH") : .current
         formatter.dateTimeStyle = .named
         formatter.unitsStyle = .full
         return formatter.localizedString(for: date, relativeTo: now)
@@ -192,9 +192,9 @@ struct SettingsView: View {
 
     static func count(_ documents: Int) -> String {
         switch documents {
-        case 0: "Corbeille vide"
-        case 1: "1 document"
-        default: "\(documents) documents"
+        case 0: String(localized: "Corbeille vide")
+        case 1: String(localized: "1 document")
+        default: String(localized: "\(documents) documents")
         }
     }
 

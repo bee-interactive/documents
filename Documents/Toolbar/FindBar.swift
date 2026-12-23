@@ -32,7 +32,7 @@ struct FindBar: View {
     var query: some View {
         @Bindable var search = controller.search
         return HStack(spacing: 4) {
-            BarField(label: "Rechercher", text: $search.query, trailing: search.label, focusRequest: search.focusRequest) {
+            BarField(label: String(localized: "Rechercher"), text: $search.query, trailing: search.label, focusRequest: search.focusRequest) {
                 controller.findNext()
             } onCancel: {
                 controller.closeSearch()
@@ -52,14 +52,14 @@ struct FindBar: View {
     var replacement: some View {
         @Bindable var search = controller.search
         return HStack(spacing: 6) {
-            BarField(label: "Remplacer par", text: $search.replacement) {
+            BarField(label: String(localized: "Remplacer par"), text: $search.replacement) {
                 controller.replaceMatch()
             } onCancel: {
                 controller.closeSearch()
             }
-            TextButton(title: "Remplacer", role: .secondary) { controller.replaceMatch() }
+            TextButton(title: String(localized: "Remplacer"), role: .secondary) { controller.replaceMatch() }
                 .fixedSize()
-            TextButton(title: "Tout", role: .secondary) { controller.replaceAll() }
+            TextButton(title: String(localized: "Tout"), role: .secondary) { controller.replaceAll() }
                 .fixedSize()
                 .accessibilityLabel("Tout remplacer")
         }

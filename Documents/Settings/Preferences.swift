@@ -9,9 +9,9 @@ enum AppearanceChoice: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .automatic: "Automatique"
-        case .light: "Clair"
-        case .dark: "Sombre"
+        case .automatic: String(localized: "Automatique")
+        case .light: String(localized: "Clair")
+        case .dark: String(localized: "Sombre")
         }
     }
 
@@ -33,7 +33,7 @@ enum TrashRetention: Int, CaseIterable {
     static let key = "trashRetention"
 
     var title: String {
-        self == .never ? "Jamais" : "\(rawValue) jours"
+        self == .never ? String(localized: "Jamais") : String(localized: "\(rawValue) jours")
     }
 
     var interval: TimeInterval? {

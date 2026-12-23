@@ -26,9 +26,9 @@ final class SearchModel {
             return ""
         }
         guard !matches.isEmpty else {
-            return "Aucun"
+            return String(localized: "Aucun")
         }
-        return index.map { "\($0 + 1) sur \(matches.count)" } ?? "\(matches.count)"
+        return index.map { String(localized: "\($0 + 1) sur \(matches.count)") } ?? "\(matches.count)"
     }
 
     func highlight(_ index: Int?) {

@@ -10,23 +10,23 @@ struct AgentSettings: View {
     @State private var copied: AgentCommand?
 
     var body: some View {
-        SettingsSection(title: "Assistants") {
-            SettingsRow(title: "Accès") {
-                SwitchControl(label: "Accès des assistants", isOn: $preferences.allowsAgents)
+        SettingsSection(title: String(localized: "Assistants")) {
+            SettingsRow(title: String(localized: "Accès")) {
+                SwitchControl(label: String(localized: "Accès des assistants"), isOn: $preferences.allowsAgents)
             }
             if claude.state != .absent {
                 SettingsSeparator()
                 SettingsRow(title: "Claude") {
                     if let status = claude.state.label {
-                        SettingsValue(text: status)
+                        SettingsValue(text: String(localized: String.LocalizationValue(status)))
                     }
-                    TextButton(title: claude.isLinked ? "Déconnecter" : "Connecter", role: .secondary, action: toggleClaude)
+                    TextButton(title: claude.isLinked ? String(localized: "Déconnecter") : String(localized: "Connecter"), role: .secondary, action: toggleClaude)
                 }
             }
             ForEach(AgentCommand.allCases, id: \.self) { command in
                 SettingsSeparator()
                 SettingsRow(title: command.title) {
-                    TextButton(title: copied == command ? "Copiée" : "Copier la commande", role: .secondary) {
+                    TextButton(title: copied == command ? String(localized: "Copiée") : String(localized: "Copier la commande"), role: .secondary) {
                         copy(command)
                     }
                 }

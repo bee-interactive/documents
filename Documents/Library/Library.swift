@@ -173,10 +173,10 @@ final class Library: SyncHost {
         do {
             imported = try FileImport.read(url)
         } catch ImportError.empty {
-            notice = "Fichier vide"
+            notice = String(localized: "Fichier vide")
             return nil
         } catch {
-            notice = "Fichier illisible"
+            notice = String(localized: "Fichier illisible")
             return nil
         }
         let format = imported.format ?? .a4
@@ -184,7 +184,7 @@ final class Library: SyncHost {
         let contents = images.adopt(imported, in: format)
         let document = TextDocument(created: now, format: format, font: imported.font ?? .helveticaNeue, contents: contents, stamp: clock.tick())
         if !imported.omissions.isEmpty {
-            notice = "Non importé : " + imported.omissions.joined(separator: ", ")
+            notice = String(localized: "Non importé : \(imported.omissions.map { String(localized: String.LocalizationValue($0)) }.joined(separator: ", "))")
         }
         return open(document)
     }
@@ -193,7 +193,7 @@ final class Library: SyncHost {
     func duplicate(_ controller: DocumentController, now: Date = Date()) -> DocumentController {
         controller.editor?.commitEditing()
         var clock = HybridLogicalClock(node: node)
-        let title = controller.title.isEmpty ? "Sans titre copie" : "\(controller.title) copie"
+        let title = controller.title.isEmpty ? String(localized: "Sans titre copie") : String(localized: "\(controller.title) copie")
         let copy = DocumentController(document: controller.document.duplicate(title: title, now: now, clock: &clock), node: node, images: images)
         add(copy)
         return copy
@@ -339,7 +339,7 @@ final class Library: SyncHost {
                 try await writer.save(snapshot, generation: generation)
             } catch {
                 pending.insert(snapshot.id)
-                notice = "Enregistrement impossible"
+                notice = String(localized: "Enregistrement impossible")
             }
         }
     }

@@ -18,12 +18,12 @@ enum DocumentOutput {
 
     static func fileName(for title: String, _ request: OutputRequest) -> String {
         let cleaned = title.replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-").trimmingCharacters(in: .whitespacesAndNewlines)
-        return (cleaned.isEmpty ? "Sans titre" : cleaned) + "." + request.fileExtension
+        return (cleaned.isEmpty ? String(localized: "Sans titre") : cleaned) + "." + request.fileExtension
     }
 
     static func run(_ request: OutputRequest, for controller: DocumentController, in library: Library) {
         guard let data = data(request, for: controller) else {
-            library.notice = "Export impossible"
+            library.notice = String(localized: "Export impossible")
             return
         }
         guard request != .print else {
@@ -39,7 +39,7 @@ enum DocumentOutput {
         do {
             try data.write(to: url, options: .atomic)
         } catch {
-            library.notice = "Export impossible"
+            library.notice = String(localized: "Export impossible")
         }
     }
 

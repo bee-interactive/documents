@@ -7,7 +7,7 @@ struct ColorButton: View {
         case highlight
 
         var label: String {
-            self == .text ? "Couleur du texte" : "Surlignage"
+            self == .text ? String(localized: "Couleur du texte") : String(localized: "Surlignage")
         }
 
         var options: [TextColor] {
@@ -16,7 +16,7 @@ struct ColorButton: View {
 
         func name(of color: TextColor?) -> String {
             guard let color else {
-                return self == .text ? "Automatique" : "Aucun"
+                return self == .text ? String(localized: "Automatique") : String(localized: "Aucun")
             }
             return self == .text
                 ? Swatches.name(of: color, among: Swatches.texts, names: Swatches.textNames)

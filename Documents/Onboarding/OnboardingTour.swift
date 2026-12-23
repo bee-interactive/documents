@@ -9,28 +9,28 @@ enum OnboardingStep: Int, CaseIterable {
 
     var label: String {
         switch self {
-        case .welcome: "Bienvenue dans Documents"
-        case .typing: "01 · Écrire"
-        case .letters: "02 · Lettres"
-        case .everywhere: "03 · Partout"
+        case .welcome: String(localized: "Bienvenue dans Documents")
+        case .typing: String(localized: "01 · Écrire")
+        case .letters: String(localized: "02 · Lettres")
+        case .everywhere: String(localized: "03 · Partout")
         }
     }
 
     var title: String {
         switch self {
-        case .welcome: "Des textes, sans fichiers."
-        case .typing: "Tout s’enregistre pendant que vous tapez."
-        case .letters: "Des lettres prêtes à compléter."
-        case .everywhere: "Sur tous vos Macs, via iCloud."
+        case .welcome: String(localized: "Des textes, sans fichiers.")
+        case .typing: String(localized: "Tout s’enregistre pendant que vous tapez.")
+        case .letters: String(localized: "Des lettres prêtes à compléter.")
+        case .everywhere: String(localized: "Sur tous vos Macs, via iCloud.")
         }
     }
 
     var paragraph: String {
         switch self {
-        case .welcome: "Ouvrez, cliquez, écrivez."
-        case .typing: "Pas de bouton Enregistrer, pas de fichier à ranger."
-        case .letters: "Tab passe d’un champ au suivant."
-        case .everywhere: "Hors ligne, rien ne se perd."
+        case .welcome: String(localized: "Ouvrez, cliquez, écrivez.")
+        case .typing: String(localized: "Pas de bouton Enregistrer, pas de fichier à ranger.")
+        case .letters: String(localized: "Tab passe d’un champ au suivant.")
+        case .everywhere: String(localized: "Hors ligne, rien ne se perd.")
         }
     }
 

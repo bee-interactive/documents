@@ -30,11 +30,11 @@ struct LinkPanel: View {
                 }
             HStack(spacing: 6) {
                 if controller.activeLink != nil {
-                    TextButton(title: "Retirer", role: .destructive) {
+                    TextButton(title: String(localized: "Retirer"), role: .destructive) {
                         close()
                         controller.removeLink()
                     }
-                    TextButton(title: "Ouvrir", role: .secondary) {
+                    TextButton(title: String(localized: "Ouvrir"), role: .secondary) {
                         if let url = controller.activeLink.flatMap(URL.init(string:)) {
                             NSWorkspace.shared.open(url)
                         }
@@ -42,7 +42,7 @@ struct LinkPanel: View {
                     }
                 }
                 Spacer(minLength: 0)
-                TextButton(title: controller.activeLink == nil ? "Ajouter" : "Modifier", action: apply)
+                TextButton(title: controller.activeLink == nil ? String(localized: "Ajouter") : String(localized: "Modifier"), action: apply)
             }
         }
         .padding(10)
@@ -78,10 +78,10 @@ struct ImageNamePanel: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            BarField(label: "Description", text: $text, focusRequest: 1, onSubmit: apply) {
+            BarField(label: String(localized: "Description"), text: $text, focusRequest: 1, onSubmit: apply) {
                 popups.dismiss()
             }
-            TextButton(title: "Valider", action: apply)
+            TextButton(title: String(localized: "Valider"), action: apply)
         }
         .padding(10)
         .frame(width: 320)

@@ -17,7 +17,7 @@ extension PageEditor {
         case .bullet, .numbered, .checkbox:
             let start = layout.characters(of: index).location
             let decoration = layout.storage.attribute(.blockDecoration, at: start, effectiveRange: nil) as? BlockDecoration
-            let prefix = block.kind == .checkbox ? (block.isChecked ? "Case cochée" : "Case non cochée") : decoration?.label ?? "•"
+            let prefix = block.kind == .checkbox ? (block.isChecked ? String(localized: "Case cochée") : String(localized: "Case non cochée")) : decoration?.label ?? "•"
             return [
                 .accessibilityListItemPrefix: NSAttributedString(string: prefix),
                 .accessibilityListItemIndex: accessibilityListIndex(of: index),
@@ -41,13 +41,13 @@ extension PageEditor {
         case .text:
             nil
         case let .table(table):
-            "Tableau, \(table.rowCount) lignes, \(table.columnCount) colonnes"
+            String(localized: "Tableau, \(table.rowCount) lignes, \(table.columnCount) colonnes")
         case let .image(image):
-            image.name.isEmpty ? "Image" : "Image, \(image.name)"
+            image.name.isEmpty ? String(localized: "Image") : String(localized: "Image, \(image.name)")
         case .divider:
-            "Séparateur"
+            String(localized: "Séparateur")
         case .pageBreak:
-            "Saut de page"
+            String(localized: "Saut de page")
         }
     }
 
@@ -64,7 +64,7 @@ extension PageEditor {
                     for column in 0..<table.columnCount {
                         let position = CellPosition(row: row, column: column)
                         let cell = layout.characters(in: controller.cellRange(position, in: table, at: index))
-                        note(NSRange(location: cell.location, length: cell.length + 1), in: whole, of: text, [.accessibilityCustomText: ["Ligne \(row + 1), colonne \(column + 1)"]])
+                        note(NSRange(location: cell.location, length: cell.length + 1), in: whole, of: text, [.accessibilityCustomText: [String(localized: "Ligne \(row + 1), colonne \(column + 1)")]])
                     }
                 }
             } else if let label = accessibilityLabel(for: content) {
@@ -158,7 +158,7 @@ final class PageRotors: NSObject, NSAccessibilityCustomRotorItemSearchDelegate {
 
 extension PageTextView {
     override func accessibilityLabel() -> String? {
-        "Texte"
+        String(localized: "Texte")
     }
 
     override func accessibilityAttributedString(for range: NSRange) -> NSAttributedString? {
@@ -178,7 +178,7 @@ extension PageTextView {
         guard let controller = editor?.controller, !controller.isTrashed, controller.activeKind == .checkbox else {
             return super.accessibilityCustomActions()
         }
-        let toggle = NSAccessibilityCustomAction(name: "Cocher ou décocher") { [weak controller] in
+        let toggle = NSAccessibilityCustomAction(name: String(localized: "Cocher ou décocher")) { [weak controller] in
             controller?.toggleCheckboxes()
             return controller != nil
         }
