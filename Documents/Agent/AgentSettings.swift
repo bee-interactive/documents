@@ -10,7 +10,7 @@ struct AgentSettings: View {
     @State private var copied: AgentCommand?
 
     var body: some View {
-        SettingsSection(title: String(localized: "Assistants")) {
+        SettingsSection {
             SettingsRow(title: String(localized: "Accès")) {
                 SwitchControl(label: String(localized: "Accès des assistants"), isOn: $preferences.allowsAgents)
             }

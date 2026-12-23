@@ -43,6 +43,40 @@ struct LocalizationTests {
     }
 
     @Test
+    func theLanguageIsKeptForTheNextLaunch() throws {
+        let folder = try Folder()
+        func preferences(_ system: [String] = ["fr-CH"]) -> Preferences {
+            Preferences(defaults: folder.defaults, domain: folder.suite, systemLanguages: system) { _ in }
+        }
+        #expect(preferences().language == .automatic)
+        #expect(!preferences().needsRelaunch(running: .french))
+        for (choice, code) in [(LanguageChoice.english, "en"), (.french, "fr")] {
+            preferences().language = choice
+            #expect(folder.defaults.persistentDomain(forName: folder.suite)?["AppleLanguages"] as? [String] == [code])
+            #expect(preferences().language == choice)
+        }
+        #expect(preferences(["en"]).needsRelaunch(running: .english))
+        preferences().language = .automatic
+        #expect(folder.defaults.persistentDomain(forName: folder.suite)?["AppleLanguages"] == nil)
+        #expect(preferences().language == .automatic)
+        folder.defaults.set(["en-CH", "fr-CH"], forKey: "AppleLanguages")
+        #expect(preferences().language == .english)
+        folder.defaults.set(["de-CH"], forKey: "AppleLanguages")
+        #expect(preferences().language == .automatic)
+    }
+
+    @Test
+    func anyOtherSystemLanguageGivesEnglish() {
+        #expect(LanguageChoice.allCases.map(\.title) == ["Automatique", "Français", "English"])
+        for (system, language) in [(["fr-CH"], DocumentLanguage.french), (["en-US"], .english), (["de-CH"], .english), (["ja", "it"], .english), ([], .english), (["de-CH", "fr-CH"], .french)] {
+            #expect(LanguageChoice.automatic.resolved(system: system) == language, "\(system)")
+            #expect(LanguageChoice.french.resolved(system: system) == .french)
+        }
+        #expect(!LanguageChoice.languages().isEmpty)
+        #expect(LanguageChoice.languages(of: "test.absent" as CFString).isEmpty)
+    }
+
+    @Test
     func theSpellCheckerFollowsTheLanguage() throws {
         let folder = try Folder()
         let checker = NSSpellChecker.shared

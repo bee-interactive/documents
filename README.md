@@ -1,6 +1,6 @@
 # Documents
 
-Documents is a word processor for macOS: open it, click a document, write. No files to manage, no Save button, no account. The interface is in English and French, and follows the language set in macOS.
+Documents is a word processor for macOS: open it, click a document, write. No files to manage, no Save button, no account. The interface is in English and French. It follows the language set in macOS, or the one chosen in Settings.
 
 ![Documents](docs/documents.png)
 
@@ -71,6 +71,7 @@ Everything is in `~/Library/Containers/swiss.interactive.documents/Data/Library/
 | `Images/<uuid>` | An image, referenced by its identifier |
 | `History/<uuid>/` | The versions of a document, 50 at most, prefixed with `DCHV`. They stay on this Mac |
 | `Sync/ledger.plist` | The sync state |
+| `instance.lock` | Held by the running app, so that two instances never open the documents together |
 
 ## iCloud sync
 

@@ -19,7 +19,7 @@ Choices made when a request left a question open.
 - A single window and no tabs. Opening a file reuses the window.
 - "Close" (Cmd+W) is added to the File menu.
 - Narrow window: "Insert" moves into "…" first, then "Lists", then alignment. The style and text formatting always stay visible.
-- The settings window scrolls, because the "Sender" section makes it too tall.
+- Settings are split into five tabs in a sidebar: General, Sender, iCloud, Assistants and About. The window has a fixed size and nothing scrolls.
 - At launch, the app reopens the last document, unless it is in the trash.
 
 ## Letters
@@ -56,7 +56,9 @@ Choices made when a request left a question open.
 
 ## Languages
 
-- The app is in French and English. It follows the language of macOS, which can also be set per app in System Settings. Any other language gives English.
+- The app is in French and English. It follows the languages of macOS by default. Any other language gives English.
+- The language can be chosen in Settings. The choice is stored where System Settings stores its own per-app language, so both always agree. It applies after a relaunch.
+- When relaunching, the new instance waits until the old one has quit: two instances never open the documents at the same time.
 - Letters, dates, smart quotes, the spell checker and the sample documents follow the language of the app. An existing document is never translated.
 - The English sample documents have their own identifiers: two Macs in two languages do not mix their texts.
 - The tools given to assistants are still described in French.

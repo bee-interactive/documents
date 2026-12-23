@@ -7,6 +7,7 @@ enum Launcher {
         if AgentProcess.isRequested() {
             AgentProcess.serve(DocumentTool.self)
         } else {
+            Relaunch.lock.acquire()
             DocumentsApp.main()
         }
     }

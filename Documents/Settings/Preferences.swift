@@ -55,11 +55,18 @@ final class Preferences {
 
     @ObservationIgnored let defaults: UserDefaults
     @ObservationIgnored let applyAppearance: (NSAppearance?) -> Void
+    @ObservationIgnored let systemLanguages: [String]
 
     var appearance: AppearanceChoice {
         didSet {
             defaults.set(appearance.rawValue, forKey: Self.appearanceKey)
             apply()
+        }
+    }
+
+    var language: LanguageChoice {
+        didSet {
+            language.store(in: defaults)
         }
     }
 
@@ -89,15 +96,26 @@ final class Preferences {
 
     var showsOnboarding: Bool
 
-    init(defaults: UserDefaults = .standard, applyAppearance: @escaping (NSAppearance?) -> Void = { NSApp?.appearance = $0 }) {
+    init(
+        defaults: UserDefaults = .standard,
+        domain: String? = Bundle.main.bundleIdentifier,
+        systemLanguages: [String] = LanguageChoice.languages(),
+        applyAppearance: @escaping (NSAppearance?) -> Void = { NSApp?.appearance = $0 }
+    ) {
         self.defaults = defaults
+        self.systemLanguages = systemLanguages
         self.applyAppearance = applyAppearance
         appearance = defaults.string(forKey: Self.appearanceKey).flatMap(AppearanceChoice.init) ?? .automatic
+        language = LanguageChoice.stored(in: domain.flatMap(defaults.persistentDomain))
         retention = TrashRetention.stored(in: defaults)
         usesTypography = defaults.object(forKey: Self.typographyKey) as? Bool ?? true
         sender = defaults.data(forKey: Self.senderKey).flatMap { try? JSONDecoder().decode(Sender.self, from: $0) } ?? Sender()
         allowsAgents = defaults.bool(forKey: Self.agentKey)
         showsOnboarding = !defaults.bool(forKey: Self.onboardingKey)
+    }
+
+    func needsRelaunch(running: DocumentLanguage = .current) -> Bool {
+        language.resolved(system: systemLanguages) != running
     }
 
     func apply() {

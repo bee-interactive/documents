@@ -14,6 +14,8 @@ xcodegen generate
 xcodebuild archive -project Documents.xcodeproj -scheme Documents -configuration Release -archivePath "$archive" -allowProvisioningUpdates
 xcodebuild -exportArchive -archivePath "$archive" -exportPath "$output" -exportOptionsPlist "$root/scripts/ExportOptions.plist" -allowProvisioningUpdates
 codesign --verify --deep --strict --verbose=2 "$app"
+[ "$(plutil -extract CFBundleDevelopmentRegion raw "$app/Contents/Info.plist")" = en ]
+[ -d "$app/Contents/Resources/fr.lproj" ]
 
 ditto -c -k --keepParent "$app" "$zip"
 xcrun notarytool submit "$zip" --keychain-profile "$profile" --wait

@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let network = NetworkMonitor()
     let claude = ClaudeLink(app: DocumentTool.app)
     var accountObserver: (any NSObjectProtocol)?
+    var isRelaunching = false
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         NSWindow.allowsAutomaticWindowTabbing = false
@@ -67,9 +68,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         Task {
             await library.prepareToQuit()
-            sender.reply(toApplicationShouldTerminate: true)
+            var canQuit = true
+            if isRelaunching {
+                canQuit = await Relaunch.handOver { Relaunch.open(Bundle.main.bundleURL) }
+                isRelaunching = false
+            }
+            sender.reply(toApplicationShouldTerminate: canQuit)
         }
         return .terminateLater
+    }
+
+    func relaunch() {
+        isRelaunching = true
+        NSApp.terminate(nil)
     }
 }
 
@@ -98,7 +109,7 @@ struct DocumentsApp: App {
         }
 
         Window("Réglages", id: SettingsView.windowID) {
-            SettingsView(library: library, preferences: delegate.preferences, claude: delegate.claude)
+            SettingsView(library: library, preferences: delegate.preferences, claude: delegate.claude, relaunch: delegate.relaunch, open: { NSWorkspace.shared.open($0) })
         }
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)

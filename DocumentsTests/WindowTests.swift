@@ -93,7 +93,7 @@ extension Preferences {
         let suite = "documents.preferences.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!
         defaults.set(!onboarding, forKey: onboardingKey)
-        return Preferences(defaults: defaults, applyAppearance: { _ in })
+        return Preferences(defaults: defaults, domain: suite, systemLanguages: ["fr"], applyAppearance: { _ in })
     }
 }
 

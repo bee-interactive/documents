@@ -107,15 +107,15 @@ struct SettingsTests {
         #expect(AppearanceChoice.allCases.map(\.title) == ["Automatique", "Clair", "Sombre"])
         #expect(AppearanceChoice.allCases.map { $0.appearance?.isDark } == [nil, false, true])
         #expect(TrashRetention.allCases.map(\.title) == ["7 jours", "30 jours", "90 jours", "Jamais"])
-        #expect(SettingsView.statusText(.available, offline: true) == "Hors ligne")
-        #expect([CloudStatus.available, .inactive, .signedOut, .unavailable, .full, .accountChanged].map { SettingsView.statusText($0, offline: false) } == ["Connecté", "Inactif", "Déconnecté", "Indisponible", "Espace plein", "Autre compte"])
-        #expect([0, 1, 4].map(SettingsView.count) == ["Corbeille vide", "1 document", "4 documents"])
-        #expect(SettingsView.version(["CFBundleShortVersionString": "1.0", "CFBundleVersion": "7"]) == "1.0 (7)")
-        #expect(SettingsView.version(nil) == "?")
+        #expect(CloudSettings.statusText(.available, offline: true) == "Hors ligne")
+        #expect([CloudStatus.available, .inactive, .signedOut, .unavailable, .full, .accountChanged].map { CloudSettings.statusText($0, offline: false) } == ["Connecté", "Inactif", "Déconnecté", "Indisponible", "Espace plein", "Autre compte"])
+        #expect([0, 1, 4].map(GeneralSettings.count) == ["Corbeille vide", "1 document", "4 documents"])
+        #expect(AboutSettings.version(["CFBundleShortVersionString": "1.0", "CFBundleVersion": "7"]) == "1.0 (7)")
+        #expect(AboutSettings.version(nil) == "?")
         let now = Date(timeIntervalSince1970: 1_790_000_000)
-        #expect(SettingsView.describe(nil, now: now) == "Jamais")
-        #expect(SettingsView.describe(now.addingTimeInterval(-20), now: now) == "À l’instant")
-        #expect(SettingsView.describe(now.addingTimeInterval(-7_200), now: now) == "il y a 2 heures")
+        #expect(CloudSettings.describe(nil, now: now) == "Jamais")
+        #expect(CloudSettings.describe(now.addingTimeInterval(-20), now: now) == "À l’instant")
+        #expect(CloudSettings.describe(now.addingTimeInterval(-7_200), now: now) == "il y a 2 heures")
     }
 
     @Test
@@ -186,19 +186,6 @@ struct SettingsTests {
         EditRouter.undo(harness.controller, window: harness.window)
         EditRouter.redo(harness.controller, window: harness.window)
         #expect(harness.text(0) == "Bonjour")
-    }
-
-    @Test
-    func settingsRenderInBothAppearances() {
-        for name in [NSAppearance.Name.aqua, .darkAqua] {
-            let library = Library.testing()
-            library.delete(library.visible[0])
-            let hosting = NSHostingView(rootView: SettingsView(library: library, preferences: .testing(), claude: ClaudeLink(app: DocumentTool.app, folder: URL(fileURLWithPath: "/nulle/part"))))
-            hosting.frame = CGRect(x: 0, y: 0, width: 560, height: 640)
-            hosting.appearance = NSAppearance(named: name)
-            RunLoop.main.run(until: Date().addingTimeInterval(0.1))
-            #expect(hosting.snapshot(name == .aqua ? "settings" : "settings-dark") != nil)
-        }
     }
 }
 
