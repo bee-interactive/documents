@@ -1,13 +1,13 @@
 {
-  "originHash" : "a2f2dd9abcdfb807cf74bc2412379e0e046798f9133f36f6124f2b9b769e88a0",
+  "originHash" : "b9e3c3882aed3fc9428baaf124b70aa992c53ff1c72a95122cf254a8356f0846",
   "pins" : [
     {
       "identity" : "agentkit",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bee-interactive/agentkit",
       "state" : {
-        "revision" : "03ad2efcf65d58726d183b48a1209d0dc22e867d",
-        "version" : "0.1.1"
+        "revision" : "ac73879fc9b1ee50fc14dbfbecf3b8b68a7048f1",
+        "version" : "0.1.2"
       }
     }
   ],
