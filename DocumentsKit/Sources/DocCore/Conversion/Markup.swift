@@ -59,6 +59,10 @@ enum Markup {
         String(format: "%06X", color.rgb)
     }
 
+    static func number(_ text: String?) -> Double? {
+        text.flatMap(Double.init).flatMap { abs($0) <= 1_000_000_000 ? $0 : nil }
+    }
+
     static func link(_ target: String?) -> String? {
         guard let target = target?.trimmingCharacters(in: .whitespacesAndNewlines), let scheme = URL(string: target)?.scheme?.lowercased(), ["http", "https", "mailto", "tel"].contains(scheme) else {
             return nil

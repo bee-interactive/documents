@@ -140,7 +140,7 @@ public struct WordReader {
     }
 
     mutating func readPage(_ body: MarkupElement) {
-        guard let size = body.descendants("pgSz").last, let width = size.attr("w").flatMap(Double.init), let height = size.attr("h").flatMap(Double.init) else {
+        guard let size = body.descendants("pgSz").last, let width = Markup.number(size.attr("w")), let height = Markup.number(size.attr("h")) else {
             return
         }
         result.format = PageFormat.nearest(width: width / 20, height: height / 20)
@@ -273,14 +273,14 @@ public struct WordReader {
             apply(list, to: &block)
         }
         if !block.kind.isList {
-            let left = properties?.kid("ind").flatMap { $0.attr("left") ?? $0.attr("start") }.flatMap(Double.init) ?? 0
+            let left = Markup.number(properties?.kid("ind").flatMap { $0.attr("left") ?? $0.attr("start") }) ?? 0
             if block.kind != .quote, left > 0 {
                 block.indent = min(left / 20, 400)
             }
-        } else if block.kind == .checkbox, let left = properties?.kid("ind")?.attr("left").flatMap(Double.init) {
+        } else if block.kind == .checkbox, let left = Markup.number(properties?.kid("ind")?.attr("left")) {
             block.level = min(max(Int((left / 360).rounded()) - 1, 0), TextKind.maximumLevel)
         }
-        if let before = properties?.kid("spacing")?.attr("before").flatMap(Double.init) {
+        if let before = Markup.number(properties?.kid("spacing")?.attr("before")) {
             block.spaceBefore = min(max(before / 20 - block.kind.defaultSpaceBefore, 0), 400)
         }
         var pieces = Pieces()
@@ -344,7 +344,7 @@ public struct WordReader {
             return
         }
         block.kind = .numbered
-        let number = counters[list.id]?[list.level].map { $0 + 1 } ?? level.start
+        let number = counters[list.id]?[list.level].map(Numbering.next) ?? level.start
         counters[list.id, default: [:]][list.level] = number
         for deeper in counters[list.id, default: [:]].keys where deeper > list.level {
             counters[list.id]?[deeper] = nil
@@ -479,7 +479,7 @@ public struct WordReader {
         let emu = 12_700.0
         var width = natural?.width ?? 200
         var height = natural?.height ?? 150
-        if let extent, let wide = extent.attr("cx").flatMap(Double.init), let high = extent.attr("cy").flatMap(Double.init) {
+        if let extent, let wide = Markup.number(extent.attr("cx")), let high = Markup.number(extent.attr("cy")) {
             width = wide / emu
             height = high / emu
         }
@@ -515,11 +515,11 @@ public struct WordReader {
             for cell in row.kids("tc") + row.kids("sdt").flatMap({ $0.descendants("tc") }) {
                 cells.append(self.cell(cell))
                 let span = cell.kid("tcPr")?.value("gridSpan").flatMap(Int.init) ?? 1
-                cells += Array(repeating: TableCell(), count: min(max(span - 1, 0), 60))
+                cells += Array(repeating: TableCell(), count: min(max(span, 1) - 1, 60))
             }
             rows.append(cells)
         }
-        let widths = element.kid("tblGrid")?.kids("gridCol").compactMap { $0.attr("w").flatMap(Double.init) }
+        let widths = element.kid("tblGrid")?.kids("gridCol").compactMap { Markup.number($0.attr("w")) }
         return TableBlock(rows: rows, widths: widths).withPlainHeader
     }
 

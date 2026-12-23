@@ -70,6 +70,8 @@ final class MarkupElement {
 }
 
 final class XMLTree: NSObject, XMLParserDelegate {
+    static let maximumDepth = 128
+
     let root = MarkupElement("")
     var stack: [MarkupElement]
 
@@ -93,8 +95,9 @@ final class XMLTree: NSObject, XMLParserDelegate {
 
     func parser(_: XMLParser, didStartElement name: String, namespaceURI _: String?, qualifiedName _: String?, attributes: [String: String]) {
         let element = MarkupElement(Self.local(name), attributes: Dictionary(attributes.map { (Self.local($0.key), $0.value) }) { first, _ in first })
-        stack[stack.count - 1].children.append(.element(element))
-        stack.append(element)
+        let parent = stack[stack.count - 1]
+        parent.children.append(.element(element))
+        stack.append(stack.count < Self.maximumDepth ? element : parent)
     }
 
     func parser(_: XMLParser, didEndElement _: String, namespaceURI _: String?, qualifiedName _: String?) {
@@ -111,6 +114,7 @@ final class XMLTree: NSObject, XMLParserDelegate {
 }
 
 struct HTMLTree {
+    static let maximumDepth = 64
     static let void: Set<String> = ["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]
     static let raw: Set<String> = ["script", "style", "title", "textarea"]
     static let cells: Set<String> = ["td", "th"]
@@ -130,11 +134,15 @@ struct HTMLTree {
         String(decoding: characters[range], as: UTF8.self)
     }
 
+    func matches(_ pattern: [UInt8], at index: Int) -> Bool {
+        index + pattern.count <= characters.count && zip(characters[index..<index + pattern.count], pattern).allSatisfy { Self.lowered($0) == $1 }
+    }
+
     func find(_ text: String, from start: Int) -> Int? {
         let pattern = Array(text.lowercased().utf8)
         var index = start
         while index + pattern.count <= characters.count {
-            if zip(characters[index..<index + pattern.count], pattern).allSatisfy({ Self.lowered($0) == $1 }) {
+            if matches(pattern, at: index) {
                 return index
             }
             index += 1
@@ -170,7 +178,7 @@ struct HTMLTree {
             }
             let next = characters[cursor + 1]
             if next == UInt8(ascii: "!") || next == UInt8(ascii: "?") {
-                let isComment = find("<!--", from: cursor) == cursor
+                let isComment = matches(Array("<!--".utf8), at: cursor)
                 let end = isComment ? "-->" : ">"
                 cursor = find(end, from: cursor + 2).map { $0 + end.count } ?? characters.count
             } else if next == UInt8(ascii: "/") {
@@ -269,7 +277,9 @@ struct HTMLTree {
             cursor = find(">", from: end).map { $0 + 1 } ?? characters.count
             return
         }
-        stack.append(element)
+        if stack.count < Self.maximumDepth {
+            stack.append(element)
+        }
     }
 
     mutating func closeOpen(_ names: Set<String>, within limits: Set<String>) {

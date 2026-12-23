@@ -9,6 +9,8 @@ public struct MarkdownReader {
     var indents: [Int] = []
     var restarts = false
 
+    static let maximumDepth = 64
+
     public static func read(_ markdown: String) -> ImportedDocument {
         let unified = markdown.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
         var reader = MarkdownReader(lines: unified.components(separatedBy: "\n"))
@@ -289,7 +291,7 @@ public struct MarkdownReader {
 
     mutating func inline(_ text: String) -> [Piece] {
         var pieces: [Piece] = []
-        scan(Array(text), .plain, &pieces)
+        scan(Array(text), .plain, &pieces, depth: 0)
         return pieces
     }
 
@@ -405,7 +407,11 @@ public struct MarkdownReader {
         return ImageBlock(image: id, width: size.width * 0.75, height: size.height * 0.75, name: name)
     }
 
-    mutating func scan(_ characters: [Character], _ style: InlineStyle, _ pieces: inout [Piece]) {
+    mutating func scan(_ characters: [Character], _ style: InlineStyle, _ pieces: inout [Piece], depth: Int) {
+        guard depth < Self.maximumDepth else {
+            Self.add(StyledText(String(characters), style: style), to: &pieces)
+            return
+        }
         var style = style
         var literal = ""
         var cursor = 0
@@ -439,7 +445,7 @@ public struct MarkdownReader {
                             flush(&pieces)
                             var linked = style
                             linked.link = Markup.link(target.url) ?? style.link
-                            scan(label, linked, &pieces)
+                            scan(label, linked, &pieces, depth: depth + 1)
                             if linked.link == nil, !target.url.isEmpty {
                                 Self.add(StyledText(" (\(target.url))", style: style), to: &pieces)
                             }
@@ -498,7 +504,7 @@ public struct MarkdownReader {
                     flush(&pieces)
                     var emphasized = style
                     emphasized.traits.insert(character == "~" ? .strikethrough : delimiter.count == 2 ? .bold : .italic)
-                    scan(Array(characters[next..<end]), emphasized, &pieces)
+                    scan(Array(characters[next..<end]), emphasized, &pieces, depth: depth + 1)
                     cursor = end + delimiter.count
                     continue
                 }

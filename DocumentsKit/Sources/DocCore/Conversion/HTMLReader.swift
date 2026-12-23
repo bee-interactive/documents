@@ -186,7 +186,7 @@ public struct HTMLReader {
             context.kind = .quote
         } else if let list = css["mso-list"], list != "ignore", list != "none" {
             let level = list.components(separatedBy: " ").first { $0.hasPrefix("level") }.flatMap { Int($0.dropFirst(5)) } ?? 1
-            context.level = min(max(level - 1, 0), TextKind.maximumLevel)
+            context.level = min(max(level, 1) - 1, TextKind.maximumLevel)
             let marker = element.text.trimmingCharacters(in: .whitespacesAndNewlines)
             let isNumbered = marker.range(of: "^[0-9A-Za-z]{1,4}[.)]", options: .regularExpression) != nil
             context.kind = isNumbered ? .numbered : .bullet
@@ -264,8 +264,8 @@ public struct HTMLReader {
         }
         flush()
         let id = ImageID()
-        let width = element.attr("width").flatMap(Double.init) ?? natural.width
-        let height = element.attr("height").flatMap(Double.init) ?? width * natural.height / max(natural.width, 1)
+        let width = Markup.number(element.attr("width")) ?? natural.width
+        let height = Markup.number(element.attr("height")) ?? width * natural.height / max(natural.width, 1)
         result.images[id] = data
         result.contents.append(.image(ImageBlock(image: id, width: max(width, 1) * 0.75, height: max(height, 1) * 0.75, alignment: context.alignment, name: name)))
     }
@@ -281,14 +281,14 @@ public struct HTMLReader {
     }
 
     mutating func table(_ element: MarkupElement, _ context: Context) {
-        var rows: [[TableCell]] = []
+        var rows: [[MarkupElement?]] = []
         var blocked: [Int: Int] = [:]
         for row in Self.rows(element) {
-            var cells: [TableCell] = []
+            var cells: [MarkupElement?] = []
             func skip() {
                 while let remaining = blocked[cells.count], remaining > 0 {
                     blocked[cells.count] = remaining - 1
-                    cells.append(TableCell())
+                    cells.append(nil)
                 }
             }
             for cell in row.kids where HTMLTree.cells.contains(cell.name) {
@@ -299,7 +299,7 @@ public struct HTMLReader {
                     if height > 1 {
                         blocked[cells.count] = height - 1
                     }
-                    cells.append(column == 0 ? self.cell(cell, context) : TableCell())
+                    cells.append(column == 0 ? cell : nil)
                 }
             }
             skip()
@@ -315,10 +315,13 @@ public struct HTMLReader {
             flush()
             return
         }
-        result.contents.append(.table(TableBlock(rows: rows).withPlainHeader))
+        let cells = rows.map { row in
+            row.map { $0.map { cell($0, context) } ?? TableCell() }
+        }
+        result.contents.append(.table(TableBlock(rows: cells).withPlainHeader))
     }
 
-    mutating func cell(_ element: MarkupElement, _ context: Context) -> TableCell {
+    func cell(_ element: MarkupElement, _ context: Context) -> TableCell {
         var inner = HTMLReader()
         let style = Self.styled(context.style, by: element, name: element.name, css: Self.css(element))
         let alignment = Self.alignment(element, css: Self.css(element), inherited: .left)

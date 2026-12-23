@@ -26,6 +26,10 @@ public enum Numbering {
         return result
     }
 
+    static func next(after number: Int) -> Int {
+        number == .max ? number : number + 1
+    }
+
     static func walk(_ contents: [BlockContent], number: (TextBlock, Int) -> Int) -> [Int?] {
         var counters: [Int?] = Array(repeating: nil, count: TextKind.maximumLevel + 1)
         return contents.map { content in
@@ -41,7 +45,7 @@ public enum Numbering {
                 counters[level] = nil
                 return nil
             }
-            let value = number(block, (counters[level] ?? 0) + 1)
+            let value = number(block, next(after: counters[level] ?? 0))
             counters[level] = value
             return value
         }
