@@ -10,7 +10,7 @@ let package = Package(
         .library(name: "DocAgent", targets: ["DocAgent"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/bee-interactive/agentkit", from: "0.1.0"),
+        .package(url: "https://github.com/bee-interactive/agentkit", from: "0.1.1"),
     ],
     targets: [
         .target(name: "DocCore"),
