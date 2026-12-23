@@ -53,3 +53,10 @@ Les choix faits quand la demande laissait une question ouverte.
 - Avant la première modification d'un assistant, le document entre dans l'historique. De nouveau après 10 minutes sans lui, ou après une modification à la main.
 - Un document créé par un assistant ne prend pas la place de celui qui est affiché.
 - Le champ de l'expéditeur s'appelle « Votre NPA et localité », pour ne pas le confondre avec celui du destinataire.
+
+## Langues
+
+- L'app est en français et en anglais. Elle suit la langue de macOS, qui se règle aussi app par app dans Réglages Système. Toute autre langue donne l'anglais.
+- Les lettres, les dates, les guillemets automatiques, le correcteur et les documents d'exemple suivent la langue de l'app. Un document existant n'est jamais traduit.
+- Les documents d'exemple anglais ont leurs propres identifiants : deux Macs dans deux langues ne mélangent pas leurs textes.
+- Les outils donnés aux assistants restent décrits en français.

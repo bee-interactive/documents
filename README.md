@@ -1,6 +1,6 @@
 # Documents
 
-Documents is a word processor for macOS: open it, click a document, write. No files to manage, no Save button, no account. The interface is only available in French.
+Documents is a word processor for macOS: open it, click a document, write. No files to manage, no Save button, no account. The interface is in English and French, and follows the language set in macOS.
 
 ![Documents](docs/documents.png)
 
@@ -54,9 +54,10 @@ xcodebuild -project Documents.xcodeproj -scheme Documents -derivedDataPath build
 claude mcp add --scope user documents -- /Applications/Documents.app/Contents/MacOS/Documents mcp
 ```
 
-- Access is off by default: Réglages → Assistants. "Connecter" asks for access to Claude's folder, then adds the server to `claude_desktop_config.json`.
+- Access is off by default: Settings → Assistants. "Connect" asks for access to Claude's folder, then adds the server to `claude_desktop_config.json`.
 - One call is one undo step. No tool can move a document to the trash.
 - Whatever an assistant reads is sent to its provider.
+- Tool descriptions and replies to assistants are in French.
 - Protocol and transport: the [AgentKit](https://github.com/bee-interactive/agentkit) package.
 - Tools: `DocumentTool.swift` (definitions), `AgentDesk.swift` (execution).
 
@@ -96,7 +97,7 @@ Everything is in `~/Library/Containers/swiss.interactive.documents/Data/Library/
 - A remote change to the paragraph being typed waits until typing stops.
 - An image is only deleted when no document uses it, trash and history included.
 - Changes are sent about 2 s after the last keystroke. A conflict returned by the server is merged, then sent again.
-- Switching iCloud accounts: nothing is mixed or erased without an explicit choice ("Fusionner" or "Remplacer" in the sidebar).
+- Switching iCloud accounts: nothing is mixed or erased without an explicit choice ("Merge" or "Replace" in the sidebar).
 - Without the iCloud entitlement, the app works entirely locally.
 
 Deploying the schema to production: [docs/cloudkit.md](docs/cloudkit.md) (in French).
@@ -104,6 +105,10 @@ Deploying the schema to production: [docs/cloudkit.md](docs/cloudkit.md) (in Fre
 ## Icon
 
 Open and edit `Documents/AppIcon.icon` in Icon Composer.
+
+## Translations
+
+Interface texts are in `Documents/Localizable.xcstrings`, with French as the source language. Letters and sample documents are in `DocumentsKit/Sources/DocCore/Templates`.
 
 ## Release build
 
