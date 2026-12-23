@@ -10,14 +10,14 @@ let package = Package(
         .library(name: "DocAgent", targets: ["DocAgent"]),
     ],
     dependencies: [
-        .package(path: "../../AgentKit"),
+        .package(url: "https://github.com/bee-interactive/agentkit", from: "0.1.0"),
     ],
     targets: [
         .target(name: "DocCore"),
         .target(name: "DocStore", dependencies: ["DocCore"]),
-        .target(name: "DocAgent", dependencies: ["DocCore", "AgentKit"]),
+        .target(name: "DocAgent", dependencies: ["DocCore", .product(name: "AgentKit", package: "agentkit")]),
         .testTarget(name: "DocCoreTests", dependencies: ["DocCore"]),
         .testTarget(name: "DocStoreTests", dependencies: ["DocStore", "DocCore"]),
-        .testTarget(name: "DocAgentTests", dependencies: ["DocAgent", "DocCore", "AgentKit"]),
+        .testTarget(name: "DocAgentTests", dependencies: ["DocAgent", "DocCore", .product(name: "AgentKit", package: "agentkit")]),
     ]
 )

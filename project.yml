@@ -22,7 +22,8 @@ packages:
   DocumentsKit:
     path: DocumentsKit
   AgentKit:
-    path: ../AgentKit
+    url: https://github.com/bee-interactive/agentkit
+    from: 0.1.0
 targets:
   Documents:
     type: application
