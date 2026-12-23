@@ -1,17 +1,31 @@
 # Documents
 
-Documents pour macOS : on ouvre, on clique un document, on écrit. Pas de fichiers à gérer, pas de bouton Enregistrer, pas de compte.
+Documents pour macOS : on ouvre, on clique un document, on écrit. Pas de fichiers à gérer, pas de bouton Enregistrer, pas de compte. L'interface n'existe qu'en français.
+
+![Documents](docs/documents.png)
 
 ## Prérequis
 
 - macOS 26, Xcode 27, Swift 6
-- [AgentKit](../AgentKit), à côté de ce dépôt
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) : le projet Xcode est généré depuis `project.yml` et n'est pas versionné
 
 ```sh
 xcodegen generate
-open Documents.xcodeproj
+xcodebuild -project Documents.xcodeproj -scheme Documents -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO build
 ```
+
+Sans signature, l'app fonctionne en local, sans iCloud.
+
+### Signer avec son équipe
+
+Créer `Local.xcconfig` à la racine, non versionné :
+
+```
+DEVELOPMENT_TEAM=ABCDE12345
+DOCUMENTS_NOTARY_PROFILE=mon-profil
+```
+
+Le conteneur iCloud et l'identifiant `swiss.interactive.documents` appartiennent à Bee Interactive. Pour synchroniser avec une autre équipe, les remplacer dans `project.yml`, `Documents.entitlements`, `CloudRecords.swift` et `NetworkMonitor.swift`.
 
 ## Structure
 
@@ -29,7 +43,7 @@ Le module Swift de l'app s'appelle `DocumentsApp`. Les choix pris en cours de ro
 
 ```sh
 cd DocumentsKit && swift test
-xcodebuild -project Documents.xcodeproj -scheme Documents -derivedDataPath build/DerivedData -allowProvisioningUpdates test
+xcodebuild -project Documents.xcodeproj -scheme Documents -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO test
 ```
 
 ## Assistants (MCP)
@@ -42,7 +56,8 @@ claude mcp add --scope user documents -- /Applications/Documents.app/Contents/Ma
 
 - L'accès est fermé par défaut : Réglages → Assistants. « Connecter » demande l'accès au dossier de Claude, puis ajoute le serveur à `claude_desktop_config.json`.
 - Un appel = une étape d'annulation. Aucun outil ne met un document à la corbeille.
-- Protocole et liaison : paquet `AgentKit`.
+- Ce qu'un assistant lit est envoyé à son fournisseur.
+- Protocole et liaison : paquet [AgentKit](https://github.com/bee-interactive/agentkit).
 - Outils : `DocumentTool.swift` (définitions), `AgentDesk.swift` (exécution).
 
 ## Stockage local
@@ -84,24 +99,7 @@ Tout est dans `~/Library/Containers/swiss.interactive.documents/Data/Library/App
 - Changement de compte iCloud : rien n'est mélangé ni effacé sans choix explicite (« Fusionner » ou « Remplacer » dans la barre latérale).
 - Sans l'autorisation iCloud, l'app fonctionne entièrement en local.
 
-## Déployer le schéma CloudKit en production
-
-En développement, CloudKit crée les types et les champs au premier enregistrement. La production n'accepte que ce qui a été déployé : à faire avant toute version distribuée, et après chaque ajout de champ.
-
-1. Lancer une version Debug signée avec l'équipe (environnement Development), connectée à un compte iCloud.
-2. Créer un document, y insérer une image, puis le mettre dans « Supprimés récemment » : le type `Image` et le champ `trashed` ne sont créés qu'avec une valeur.
-3. Ouvrir le [CloudKit Console](https://icloud.developer.apple.com), conteneur `iCloud.swiss.interactive.documents`, environnement Development, Schema → Record Types : vérifier `Document` et ses six champs (`title` chiffré), puis `Image` et son champ `content`.
-4. Optionnel, garder une copie du schéma dans le dépôt :
-
-   ```sh
-   xcrun cktool save-token --type management
-   xcrun cktool export-schema --team-id XXXXXXXXXX --container-id iCloud.swiss.interactive.documents --environment development --output-file CloudKit/schema.ckdb
-   ```
-
-5. Dans le Console : « Deploy Schema Changes… », relire la liste, puis « Deploy ».
-6. Les versions exportées pour la distribution (Developer ID ou App Store) utilisent l'environnement Production : Xcode y passe `aps-environment` et `icloud-container-environment` à la signature d'export.
-
-En production, le schéma ne fait que grandir : un champ ou un type déployé ne peut plus être supprimé ni changer de type. Une évolution du format passe par un nouveau champ ou par `version`, jamais par une modification d'un champ existant.
+Déploiement du schéma en production : [docs/cloudkit.md](docs/cloudkit.md).
 
 ## Icône
 
@@ -113,4 +111,8 @@ En production, le schéma ne fait que grandir : un champ ou un type déployé ne
 scripts/release.sh
 ```
 
-Le script archive, signe, notarise et vérifie `build/release/Documents.app`. Le profil de notarisation se change avec `DOCUMENTS_NOTARY_PROFILE`.
+Le script archive, signe, notarise et vérifie `build/release/Documents.app`. L'équipe et le profil de notarisation viennent de `Local.xcconfig`.
+
+## Licence
+
+[MIT](LICENSE). Le nom et le logo Bee Interactive (`BeeMark`, `BeeWordmark`) n'en font pas partie.
