@@ -1,43 +1,43 @@
 # Documents
 
-Documents pour macOS : on ouvre, on clique un document, on écrit. Pas de fichiers à gérer, pas de bouton Enregistrer, pas de compte. L'interface n'existe qu'en français.
+Documents is a word processor for macOS: open it, click a document, write. No files to manage, no Save button, no account. The interface is only available in French.
 
 ![Documents](docs/documents.png)
 
-## Prérequis
+## Requirements
 
 - macOS 26, Xcode 27, Swift 6
-- [XcodeGen](https://github.com/yonaskolb/XcodeGen) : le projet Xcode est généré depuis `project.yml` et n'est pas versionné
+- [XcodeGen](https://github.com/yonaskolb/XcodeGen): the Xcode project is generated from `project.yml` and is not versioned
 
 ```sh
 xcodegen generate
 xcodebuild -project Documents.xcodeproj -scheme Documents -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO build
 ```
 
-Sans signature, l'app fonctionne en local, sans iCloud.
+Without signing, the app works locally, without iCloud.
 
-### Signer avec son équipe
+### Signing with your own team
 
-Créer `Local.xcconfig` à la racine, non versionné :
+Create `Local.xcconfig` at the root of the repository. It is not versioned:
 
 ```
 DEVELOPMENT_TEAM=ABCDE12345
-DOCUMENTS_NOTARY_PROFILE=mon-profil
+DOCUMENTS_NOTARY_PROFILE=my-profile
 ```
 
-Le conteneur iCloud et l'identifiant `swiss.interactive.documents` appartiennent à Bee Interactive. Pour synchroniser avec une autre équipe, les remplacer dans `project.yml`, `Documents.entitlements`, `CloudRecords.swift` et `NetworkMonitor.swift`.
+The iCloud container and the `swiss.interactive.documents` identifier belong to Bee Interactive. To sync with another team, replace them in `project.yml`, `Documents.entitlements`, `CloudRecords.swift` and `NetworkMonitor.swift`.
 
 ## Structure
 
-| Dossier | Rôle |
+| Folder | Role |
 | --- | --- |
-| `DocumentsKit/Sources/DocCore` | Modèle (blocs à identifiants stables, horloge hybride, registres), édition, fusion, pagination, modèles de lettres, conversions Word, Markdown et HTML |
-| `DocumentsKit/Sources/DocStore` | Archive des documents, images, historique, stockage local, synchronisation CloudKit |
-| `DocumentsKit/Sources/DocAgent` | Outils donnés aux assistants, lecture de leurs paramètres, passage du Markdown aux blocs |
-| `Documents` | App : fenêtre SwiftUI, éditeur AppKit (TextKit 1), barre latérale, barre d'outils |
+| `DocumentsKit/Sources/DocCore` | Model (blocks with stable identifiers, hybrid clock, registers), editing, merging, pagination, letter templates, Word, Markdown and HTML conversions |
+| `DocumentsKit/Sources/DocStore` | Document archive, images, history, local storage, CloudKit sync |
+| `DocumentsKit/Sources/DocAgent` | Tools given to assistants, reading of their arguments, conversion from Markdown to blocks |
+| `Documents` | App: SwiftUI window, AppKit editor (TextKit 1), sidebar, toolbar |
 | `DocumentsTests`, `DocumentsKit/Tests` | Tests |
 
-Le module Swift de l'app s'appelle `DocumentsApp`. Les choix pris en cours de route sont dans `DECISIONS.md`.
+The app's Swift module is called `DocumentsApp`. Choices made along the way are in `DECISIONS.md` (in French).
 
 ## Tests
 
@@ -48,71 +48,71 @@ xcodebuild -project Documents.xcodeproj -scheme Documents -derivedDataPath build
 
 ## Assistants (MCP)
 
-`Documents.app/Contents/MacOS/Documents mcp` parle MCP sur l'entrée et la sortie standard. Ce processus transmet chaque appel à l'app par un socket Unix placé dans son conteneur (`Data/agent.sock`), et ouvre l'app en arrière-plan si elle est fermée. Seule l'app touche aux documents.
+`Documents.app/Contents/MacOS/Documents mcp` speaks MCP over standard input and output. This process forwards each call to the app through a Unix socket in its container (`Data/agent.sock`), and opens the app in the background if it is closed. Only the app touches the documents.
 
 ```sh
 claude mcp add --scope user documents -- /Applications/Documents.app/Contents/MacOS/Documents mcp
 ```
 
-- L'accès est fermé par défaut : Réglages → Assistants. « Connecter » demande l'accès au dossier de Claude, puis ajoute le serveur à `claude_desktop_config.json`.
-- Un appel = une étape d'annulation. Aucun outil ne met un document à la corbeille.
-- Ce qu'un assistant lit est envoyé à son fournisseur.
-- Protocole et liaison : paquet [AgentKit](https://github.com/bee-interactive/agentkit).
-- Outils : `DocumentTool.swift` (définitions), `AgentDesk.swift` (exécution).
+- Access is off by default: Réglages → Assistants. "Connecter" asks for access to Claude's folder, then adds the server to `claude_desktop_config.json`.
+- One call is one undo step. No tool can move a document to the trash.
+- Whatever an assistant reads is sent to its provider.
+- Protocol and transport: the [AgentKit](https://github.com/bee-interactive/agentkit) package.
+- Tools: `DocumentTool.swift` (definitions), `AgentDesk.swift` (execution).
 
-## Stockage local
+## Local storage
 
-Tout est dans `~/Library/Containers/swiss.interactive.documents/Data/Library/Application Support/Documents/` :
+Everything is in `~/Library/Containers/swiss.interactive.documents/Data/Library/Application Support/Documents/`:
 
-| Chemin | Contenu |
+| Path | Contents |
 | --- | --- |
-| `Documents/<uuid>.document` | Un document : JSON compact compressé en LZFSE, préfixé `DCMT` et d'un numéro de version |
-| `Images/<uuid>` | Une image, référencée par son identifiant |
-| `History/<uuid>/` | Les versions d'un document, 50 au maximum, préfixées `DCHV`. Elles restent sur ce Mac |
-| `Sync/ledger.plist` | L'état de la synchronisation |
+| `Documents/<uuid>.document` | A document: compact JSON compressed with LZFSE, prefixed with `DCMT` and a version number |
+| `Images/<uuid>` | An image, referenced by its identifier |
+| `History/<uuid>/` | The versions of a document, 50 at most, prefixed with `DCHV`. They stay on this Mac |
+| `Sync/ledger.plist` | The sync state |
 
-## Synchronisation iCloud
+## iCloud sync
 
-- Conteneur `iCloud.swiss.interactive.documents`, base privée, zone `Documents`, gérée par `CKSyncEngine`.
-- Un enregistrement `Document` par document, nommé d'après l'UUID du document :
+- Container `iCloud.swiss.interactive.documents`, private database, `Documents` zone, managed by `CKSyncEngine`.
+- One `Document` record per document, named after the document's UUID:
 
-| Champ | Type | Contenu |
+| Field | Type | Contents |
 | --- | --- | --- |
-| `title` | String chiffrée | Titre |
-| `created` | Date/Time | Création |
-| `modified` | Date/Time | Dernière modification |
-| `trashed` | Date/Time | Date de mise à la corbeille, absent sinon |
-| `version` | Int(64) | Version du format de l'archive |
-| `content` | Asset | Archive complète du document |
+| `title` | Encrypted String | Title |
+| `created` | Date/Time | Creation date |
+| `modified` | Date/Time | Last change |
+| `trashed` | Date/Time | Date it was moved to the trash, absent otherwise |
+| `version` | Int(64) | Version of the archive format |
+| `content` | Asset | Full archive of the document |
 
-- Un enregistrement `Image` par image, nommé `image-<uuid>` :
+- One `Image` record per image, named `image-<uuid>`:
 
-| Champ | Type | Contenu |
+| Field | Type | Contents |
 | --- | --- | --- |
-| `content` | Asset | Fichier de l'image |
+| `content` | Asset | Image file |
 
-- Fusion bloc par bloc : chaque bloc est un registre « le plus récent gagne », daté par une horloge logique hybride. Titre, ordre, format, police et corbeille fusionnent de la même manière, avec des pierres tombales pour les suppressions.
-- Même paragraphe modifié des deux côtés : la modification la plus récente gagne, l'autre version va dans l'historique.
-- Une modification distante du paragraphe en cours d'écriture attend la fin de la frappe.
-- Une image n'est supprimée que si aucun document, corbeille et historique compris, ne l'utilise.
-- Les modifications partent environ 2 s après la dernière frappe. Un conflit renvoyé par le serveur est fusionné puis renvoyé.
-- Changement de compte iCloud : rien n'est mélangé ni effacé sans choix explicite (« Fusionner » ou « Remplacer » dans la barre latérale).
-- Sans l'autorisation iCloud, l'app fonctionne entièrement en local.
+- Block by block merging: each block is a last-writer-wins register, dated by a hybrid logical clock. Title, order, page format, font and trash state merge the same way, with tombstones for deletions.
+- Same paragraph changed on both sides: the latest change wins, the other version goes to the history.
+- A remote change to the paragraph being typed waits until typing stops.
+- An image is only deleted when no document uses it, trash and history included.
+- Changes are sent about 2 s after the last keystroke. A conflict returned by the server is merged, then sent again.
+- Switching iCloud accounts: nothing is mixed or erased without an explicit choice ("Fusionner" or "Remplacer" in the sidebar).
+- Without the iCloud entitlement, the app works entirely locally.
 
-Déploiement du schéma en production : [docs/cloudkit.md](docs/cloudkit.md).
+Deploying the schema to production: [docs/cloudkit.md](docs/cloudkit.md) (in French).
 
-## Icône
+## Icon
 
-`Documents/AppIcon.icon` s'ouvre et se modifie dans Icon Composer.
+Open and edit `Documents/AppIcon.icon` in Icon Composer.
 
-## Version distribuée
+## Release build
 
 ```sh
 scripts/release.sh
 ```
 
-Le script archive, signe, notarise et vérifie `build/release/Documents.app`. L'équipe et le profil de notarisation viennent de `Local.xcconfig`.
+The script archives, signs, notarizes and checks `build/release/Documents.app`. The team and the notarization profile come from `Local.xcconfig`.
 
-## Licence
+## License
 
-[MIT](LICENSE). Le nom et le logo Bee Interactive (`BeeMark`, `BeeWordmark`) n'en font pas partie.
+[MIT](LICENSE). The Bee Interactive name and logo (`BeeMark`, `BeeWordmark`) are not covered.
